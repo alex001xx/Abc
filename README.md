@@ -22,43 +22,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local LocalPlayer = Players.LocalPlayer
 local PlayerName, DisplayName, UserId = LocalPlayer.Name, LocalPlayer.DisplayName, LocalPlayer.UserId
 
--- =========================================================
--- ACCESO: LISTA DE IDs AUTORIZADOS
--- Agrega aqui los UserIds con permiso. Cualquier otro
--- usuario que ejecute el script sera EXPULSADO automaticamente.
--- =========================================================
-local IDs_Autorizados = {
-    4897228527,
-    9880807686,
-    4531142359,
-    11069933246,
-    12031760513,
-}
-
-local function TieneAcceso(id)
-    for _, idPermitido in ipairs(IDs_Autorizados) do
-        if id == idPermitido then
-            return true
-        end
-    end
-    return false
-end
-
-if not TieneAcceso(LocalPlayer.UserId) then
-    pcall(function()
-        WindUI:Notify({
-            Title = "TAKEMICHI",
-            Content = "tomalapt.\nTu ID: " .. tostring(LocalPlayer.UserId),
-            Duration = 5
-        })
-    end)
-    task.wait(5.5) -- deja ver el mensaje antes de expulsar
-    pcall(function()
-        LocalPlayer:Kick("ve a pedir script a otra parte 🤢.")
-    end)
-    error("Acceso denegado — UserId: " .. tostring(LocalPlayer.UserId), 0)
-end
-
 AntiAFKEnabled, NoFrictionEnabled, NoPushEnabled, NoKnockbackEnabled = false, false, false, false
 FlyEnabled, FlySpeed = false, 60
 FlyConn, FlyVel, FlyGyro, NoclipEnabled, NoclipConn = nil, nil, nil, false, nil
@@ -1046,9 +1009,9 @@ local function AplicarColor(c)
 end
 
 local Window = WindUI:CreateWindow({
-    Title="YEILAN🍄", Icon="sword", Author="TOKI ☁︎", Folder="DENJI•ALEX", Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680), Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
+    Title="Ani", Icon="sword", Author="TOKI ☁︎", Folder="DENJI•ALEX", Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680), Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
     Background = "rbxassetid://129004423597147", BackgroundImageTransparency = 0.30, HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
-    OpenButton={Title="YEILAN 🍄", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
+    OpenButton={Title="Ani", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
 })
 
 local WindConfig = nil
@@ -1129,7 +1092,7 @@ MainA3:Button({Title="Reiniciar Personaje", Icon="refresh-cw", Justify="Center",
 MainTab:Space({Size=12})
 MainTab:Section({Title="Scripts Externos", TextSize=18}); MainTab:Space({Size=6})
 local ExtScripts = MainTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
-ExtScripts:Button({Title="Bring Yeilan 🍄", Desc="Ejecutar script", Icon="play", Justify="Left", Callback=function() pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/alex001xx/Loop/refs/heads/main/Toki"))() WindUI:Notify({Title="Bring Yeilan 🍄", Content="Script ejecutado", Duration=3}) end) end})
+ExtScripts:Button({Title="Bring", Desc="Ejecutar script", Icon="play", Justify="Left", Callback=function() pcall(function() loadstring(game:HttpGet("https://raw.githubusercontent.com/alex001xx/Loop/refs/heads/main/Toki"))() WindUI:Notify({Title="Bring", Content="Script ejecutado", Duration=3}) end) end})
 
 -- 3. TARGET
 local TargetTab = Window:Tab({Title="Target", Icon="crosshair"})
@@ -1716,7 +1679,7 @@ pcall(function()
     end
     local OpenGui = nil
     pcall(function()
-        local tituloBoton = "NANI 🌥"
+        local tituloBoton = "Ani"
         local function buscarOpen(contenedor)
             if not contenedor then return end
             for _, sg in ipairs(contenedor:GetChildren()) do
@@ -1740,4 +1703,4 @@ pcall(function()
     end
 end)
 
-WindUI:Notify({Title="YEILAN 🍄", Content="v2.1 (ALAN PRO 🌥 )", Duration=4})
+WindUI:Notify({Title="Ani", Content="v2.1 (ALAN PRO 🌥 )", Duration=4})
