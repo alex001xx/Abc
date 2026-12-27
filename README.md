@@ -1198,24 +1198,36 @@ end)
 
 PlayerTab:Space({Size=6})
 local PerfilSection = PlayerTab:Section({Title="Perfil", Box=true, BoxBorder=true, Opened=true})
-local PerfilParagraph = PerfilSection:Paragraph({Title="Tu Perfil", Desc="Cargando...", Image="user", ImageSize=14})
+
+-- Hileras de 2 cuadros
+local PerfilRow1 = PerfilSection:Group({})
+local AntiguedadBox = PerfilRow1:Paragraph({Title="Antiguedad", Desc="Cargando...", Image="user", ImageSize=14})
+PerfilRow1:Space({Size=8})
+local CreacionBox = PerfilRow1:Paragraph({Title="Año de Creacion", Desc="Cargando...", Image="calendar", ImageSize=14})
+
+local PerfilRow2 = PerfilSection:Group({})
+local IdBox = PerfilRow2:Paragraph({Title="UserID", Desc="Cargando...", Image="hash", ImageSize=14})
+PerfilRow2:Space({Size=8})
+local BadgesBox = PerfilRow2:Paragraph({Title="Insignias", Desc="Cargando...", Image="badge", ImageSize=14})
+
 task.spawn(function()
     local data = getOwnProfileData(LocalPlayer)
-    if PerfilParagraph and PerfilParagraph.SetDesc then
-        PerfilParagraph:SetDesc(string.format(
-            "Display: %s\nUsuario: @%s\nID: %d\nInsignias: %s\nAntiguedad: %d dias (%d)",
-            data.DisplayName, data.Username, data.UserId, data.Badges, data.AccountDays, data.CreatedYear
-        ))
-    end
+    if AntiguedadBox and AntiguedadBox.SetDesc then AntiguedadBox:SetDesc(data.AccountDays.." dias") end
+    if CreacionBox and CreacionBox.SetDesc then CreacionBox:SetDesc("Año "..data.CreatedYear) end
+    if IdBox and IdBox.SetDesc then IdBox:SetDesc(tostring(data.UserId)) end
+    if BadgesBox and BadgesBox.SetDesc then BadgesBox:SetDesc(data.Badges) end
 end)
+
 PlayerTab:Space({Size=8})
 local PerfSection = PlayerTab:Section({Title="Rendimiento", Box=true, BoxBorder=true, Opened=true})
-local PerfParagraph = PerfSection:Paragraph({Title="En Tiempo Real", Desc="Ping: Cargando...\nFPS: Cargando...", Image="activity", ImageSize=14})
+local PerfRow = PerfSection:Group({})
+local FPSBox = PerfRow:Paragraph({Title="FPS", Desc="0", Image="activity", ImageSize=14})
+PerfRow:Space({Size=8})
+local PingBox = PerfRow:Paragraph({Title="Ping", Desc="0 ms", Image="info", ImageSize=14})
 task.spawn(function()
     while task.wait(0.5) do
-        if PerfParagraph and PerfParagraph.SetDesc then
-            PerfParagraph:SetDesc("Ping: "..currentPing.." ms\nFPS: "..currentFPS)
-        end
+        if FPSBox and FPSBox.SetDesc then FPSBox:SetDesc(tostring(currentFPS)) end
+        if PingBox and PingBox.SetDesc then PingBox:SetDesc(currentPing.." ms") end
     end
 end)
 
@@ -1258,8 +1270,6 @@ MainTab:Space({Size=8})
 MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar automático (🍁)", Def=false, Callback=alternarSpam})
 MainTab:Space({Size=8})
 local MainRow2 = MainTab:Group({})
-MainRow2:Toggle({Flag="tog_4", Title="Salto Alto", Def=false, Callback=function(s) if Humanoid then Humanoid.JumpPower=s and 120 or 50 end end})
-MainRow2:Space({Size=8})
 MainRow2:Toggle({Flag="tog_5", Title="Salto Infinito", Def=false, Callback=function(s) SetInfJump(s) end})
 MainTab:Space({Size=8})
 local MainRow3 = MainTab:Group({})
@@ -1955,7 +1965,7 @@ task.spawn(function()
         Circulo.Size = UDim2.new(0, 100, 0, 100)
         Circulo.ZIndex = 51
         Circulo.Active = false
-        Instance.new("UICorner", Circulo).CornerRadius = UDim.new(1, 0)
+        Instance.new("UICorner", Circulo).CornerRadius = UDim.new(0, 8)
         local Borde = Instance.new("UIStroke")
         Borde.Thickness = 3
         Borde.Color = Color3.fromRGB(70, 160, 255)
@@ -1968,7 +1978,7 @@ task.spawn(function()
         Foto.Position = UDim2.new(0, 5, 0, 5)
         Foto.Size = UDim2.new(1, -10, 1, -10)
         Foto.ZIndex = 52
-        Instance.new("UICorner", Foto).CornerRadius = UDim.new(1, 0)
+        Instance.new("UICorner", Foto).CornerRadius = UDim.new(0, 8)
         local Cargar = pcall(function()
             Foto.Image = Players:GetUserThumbnailAsync(
                 UserId,
