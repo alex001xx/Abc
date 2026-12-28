@@ -1,12 +1,11 @@
--- =========================================================
---  🛡 GATE DE ACCESO — WHITELIST POR ROBLOX USER ID
---  Solo los UserIds de la lista pueden ejecutar el script.
---  Si el ID no esta en la lista:
---    1) Notificacion "Dejas de robar scripts" (4 segundos)
---    2) Kick con mensaje "SCRIPT PRIVADO POR TOKI"
---    3) El script se detiene por completo (no carga la UI).
---  >>> Agrega o borra UserIds en la lista WHITELIST de abajo.
--- =========================================================
+-- ==================================================
+-- 📋 Universal.Toki | v2.4 editada (ALAN PRO⚡)
+-- - Flotantes: solo TPWalk, Ataque Rápido, Invisible Ultra y Auto-Caminar
+-- - Flotantes ahora en AZUL MARINO (antes amarillo clarito)
+-- - Nuevo toggle "Fijar Botones (Anclar)" en la pestaña Creditos
+-- - Los flotantes recuerdan su última posición al re-ejecutar (TokiFlotantes.json)
+-- - Botón "Teleport a Ti" eliminado; letras ahora en AZUL MARINO (antes amarillo)
+-- ==================================================
 local WHITELIST = {
     [8861143311]  = true,
     [8936772939]  = true,
@@ -83,8 +82,6 @@ local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/rel
 
 -- =========================================================
 --  SUPRESION DE NOTIFICACIONES (whitelist)
---  Todas las WindUI:Notify(...) quedan silenciadas,
---  solo se muestran las de Title "TAKEMICHI" y "Bienvenido".
 -- =========================================================
 local _NotifyOriginal = WindUI.Notify
 function WindUI:Notify(data, ...)
@@ -430,86 +427,6 @@ local function RestaurarTodoNormalSit()
     Hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, SitEstadosOriginales.Ragdoll)
     Hum:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, SitEstadosOriginales.PlatformStanding)
 end
-local function CrearSitGui()
-    if SitGui then return end
-    local Gui = Instance.new("ScreenGui")
-    Gui.Name = "SitProtector"
-    Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-    Gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    Gui.ResetOnSpawn = false
-    local Marco = Instance.new("Frame")
-    Marco.Size = UDim2.new(0, 120, 0, 55)
-    Marco.Position = UDim2.new(0.02, 0, 0.02, 0)
-    Marco.BackgroundColor3 = Color3.fromRGB(250, 235, 170)
-    Marco.BorderColor3 = Color3.fromRGB(245, 210, 90)
-    Marco.BorderSizePixel = 2
-    Marco.Active = true
-    Marco.Draggable = true
-    Marco.Parent = Gui
-    local Boton = Instance.new("TextButton")
-    Boton.Size = UDim2.new(0, 90, 0, 35)
-    Boton.Position = UDim2.new(0.5, -45, 0.5, -17)
-    Boton.BackgroundColor3 = Color3.fromRGB(245, 210, 90)
-    Boton.TextColor3 = Color3.fromRGB(70, 60, 40)
-    Boton.Font = Enum.Font.GothamBold
-    Boton.TextSize = 12
-    Boton.Text = "OFF"
-    Boton.AutoLocalize = false
-    Boton.Parent = Marco
-    SitGui = {Gui=Gui, Marco=Marco, Boton=Boton}
-end
-local function SetSitProtector(s)
-    if s and SitProtectorEnabled then return end
-    SitProtectorEnabled = s
-    CrearSitGui()
-    if s then
-        SitGui.Boton.Text = "ON"
-        SitGui.Boton.BackgroundColor3 = Color3.fromRGB(170, 245, 180)
-        GuardarEstadosOriginalesSit(LocalPlayer.Character)
-        SitConexiones.Bucle = RunService.Heartbeat:Connect(function()
-            local Pj = LocalPlayer.Character
-            if not Pj then return end
-            local Hum = Pj:FindFirstChildWhichIsA("Humanoid")
-            local Raiz = Pj:FindFirstChild("HumanoidRootPart")
-            if not Hum or not Raiz then return end
-            Hum.Sit = true
-            Hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
-            Hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
-            Hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
-            Hum:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
-            Hum.AutoRotate = true
-            Hum.PlatformStand = false
-            if math.abs(Raiz.RotVelocity.Y) > 8 then
-                Raiz.RotVelocity = Vector3.new(0, math.sign(Raiz.RotVelocity.Y) * 8, 0)
-            end
-            for _, Pieza in Pj:GetChildren() do
-                if Pieza:IsA("Weld") or Pieza:IsA("WeldConstraint") or Pieza:IsA("Motor6D") then
-                    if Pieza.Name ~= "RootJoint" and Pieza.Name ~= "Neck" and Pieza.Name ~= "Waist"
-                    and not Pieza:FindFirstAncestorWhichIsA("Tool") then
-                        Pieza:Destroy()
-                    end
-                end
-            end
-        end)
-    else
-        if SitGui then
-            SitGui.Boton.Text = "OFF"
-            SitGui.Boton.BackgroundColor3 = Color3.fromRGB(245, 210, 90)
-        end
-        if SitConexiones.Bucle then
-            SitConexiones.Bucle:Disconnect()
-            SitConexiones.Bucle = nil
-        end
-        RestaurarTodoNormalSit()
-    end
-end
-LocalPlayer.CharacterAdded:Connect(function()
-    task.wait(0.2)
-    if SitGui and SitProtectorEnabled then
-        SitGui.Gui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-    end
-end)
-
 local function SetESP(state)
     ESPEnabled=state
     if state then
@@ -563,22 +480,6 @@ local function SetFpsBoost(state)
         pcall(function() GameSettings.SavedQualityLevel=Enum.SavedQualitySetting.QualityLevel1 end)
         pcall(function() local t=workspace:FindFirstChildOfClass("Terrain"); if t then t.WaterWaveSize=0; t.WaterWaveSpeed=0 end end)
     else pcall(function() GameSettings.SavedQualityLevel=OriginalQuality end) end
-end
-local function ServerHop()
-    task.spawn(function()
-        local ok=pcall(function()
-            local Http=game:GetService("HttpService")
-            local response=Http:JSONDecode(Http:GetAsync("https://games.roproxy.com/v1/games/"..game.PlaceId.."/servers/Public?sortOrder=Asc&limit=100"))
-            local candidates={}
-            if response and response.data then for _,s in ipairs(response.data) do if s.id~=game.JobId and s.playing and s.maxPlayers and s.playing<s.maxPlayers then table.insert(candidates,s) end end end
-            if #candidates>0 then
-                local chosen=candidates[math.random(1,#candidates)]
-                WindUI:Notify({Title="Server Hop", Content="Conectando...", Duration=3})
-                TeleportService:TeleportToPlaceInstance(game.PlaceId, chosen.id)
-            else WindUI:Notify({Title="Server Hop", Content="No hay servidores", Duration=3}) end
-        end)
-        if not ok then WindUI:Notify({Title="Server Hop", Content="Error (proxy caído?)", Duration=3}) end
-    end)
 end
 local function SetClickTP(s)
     ClickTPEnabled=s
@@ -740,8 +641,46 @@ LocalPlayer.CharacterAdded:Connect(function()
     end
 end)
 
+-- =================================================================
+--  🔵 BOTONES FLOTANTES (azul marino) + POSICIÓN GUARDADA
+--  - Fondo azul marino (antes amarillo clarito)
+--  - La posición se guarda con writefile en "TokiFlotantes.json"
+--  - Al re-ejecutar el script, los botones vuelven al último lugar
+--  - El toggle "Fijar Botones" (pestaña Creditos) los ancla o los libera
+--  NOTA: DatosFlot / FijarBotonesEnabled / GuardarDatosFlot van como
+--  GLOBALES a propósito (el script ya está cerca del límite de 200
+--  variables locales que impone el compilador de Lua).
+-- =================================================================
+-- 🎨 Paleta AZUL MARINO (globales a propósito, misma razón que DatosFlot).
+--    Si quieres el azul marino más oscuro/puro, cambia solo AZUL_MARINO.
+AZUL_MARINO = Color3.fromRGB(30, 58, 138)         -- letras de toda la UI (navy legible en tema oscuro)
+AZUL_MARINO_FONDO = Color3.fromRGB(20, 40, 110)   -- fondo de los botones flotantes
+AZUL_MARINO_CLARO = Color3.fromRGB(225, 235, 255) -- texto claro sobre el fondo azul
+AZUL_MARINO_BORDE = Color3.fromRGB(95, 130, 220)  -- borde del botón flotante inactivo
 local BotonesFlotantes = {}
 local FlotCount = 0
+
+-- ----- Guardado de posición / fijado (sobrevive al re-ejecutar) -----
+DatosFlot = { Posiciones = {}, Fijar = false }
+pcall(function()
+    if type(isfile) == "function" and type(readfile) == "function" and isfile("TokiFlotantes.json") then
+        local ok, dec = pcall(function() return game:GetService("HttpService"):JSONDecode(readfile("TokiFlotantes.json")) end)
+        if ok and type(dec) == "table" then
+            if type(dec.Posiciones) == "table" then DatosFlot.Posiciones = dec.Posiciones end
+            DatosFlot.Fijar = (dec.Fijar == true)
+        end
+    end
+end)
+FijarBotonesEnabled = DatosFlot.Fijar
+
+function GuardarDatosFlot()
+    pcall(function()
+        if type(writefile) == "function" then
+            writefile("TokiFlotantes.json", game:GetService("HttpService"):JSONEncode(DatosFlot))
+        end
+    end)
+end
+
 local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     FlotCount = FlotCount + 1
     local gui = Instance.new("ScreenGui")
@@ -755,15 +694,21 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     if not puesto then pcall(function() gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end) end
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 54, 0, 54)
-    btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
-    btn.BackgroundColor3 = Color3.fromRGB(40, 40, 50)
+    -- 🔵 Posición guardada del último uso (si existe)
+    local posGuardada = DatosFlot.Posiciones[id]
+    if posGuardada and type(posGuardada) == "table" then
+        btn.Position = UDim2.new(posGuardada.sx or 0, posGuardada.ox or 0, posGuardada.sy or 0, posGuardada.oy or 0)
+    else
+        btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
+    end
+    btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino (antes amarillo clarito)
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.TextColor3 = AZUL_MARINO_CLARO -- texto claro para contraste con el azul marino
     btn.TextSize = 13
     btn.BorderSizePixel = 0
     btn.Active = true
-    btn.Draggable = true
+    btn.Draggable = not FijarBotonesEnabled -- si está Fijado, no se puede arrastrar
     btn.AutoLocalize = false
     btn.Parent = gui
     Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
@@ -772,9 +717,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     stroke.Parent = btn
     local function Actualizar()
         local on = getEstado()
-        btn.BackgroundColor3 = on and colorOn or Color3.fromRGB(40, 40, 50)
+        btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino
+        btn.TextColor3 = on and colorOn or AZUL_MARINO_CLARO
         btn.Text = on and (texto.." ✓") or texto
-        stroke.Color = on and Color3.fromRGB(255, 255, 255) or colorOn
+        stroke.Color = on and colorOn or AZUL_MARINO_BORDE -- borde azul suave
     end
     Actualizar()
     btn.MouseButton1Click:Connect(function()
@@ -782,7 +728,26 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
         task.wait(0.05)
         Actualizar()
     end)
-    BotonesFlotantes[id] = {Gui=gui, Actualizar=Actualizar}
+    -- 💾 Guarda la posición cada vez que el botón termina de moverse
+    local MarcaGuardado = 0
+    btn:GetPropertyChangedSignal("Position"):Connect(function()
+        MarcaGuardado = MarcaGuardado + 1
+        local marca = MarcaGuardado
+        task.delay(0.4, function()
+            if marca ~= MarcaGuardado then return end -- sigue moviéndose, espera
+            local p = btn.Position
+            DatosFlot.Posiciones[id] = {sx = p.X.Scale, ox = p.X.Offset, sy = p.Y.Scale, oy = p.Y.Offset}
+            GuardarDatosFlot()
+        end)
+    end)
+    BotonesFlotantes[id] = {Gui=gui, Btn=btn, Indice=FlotCount, Actualizar=Actualizar}
+end
+-- Muestra / oculta un boton flotante (para los mini-toggles "Flotante" de las tarjetas)
+local function AlternarFlotante(id, estado)
+    pcall(function()
+        local f = BotonesFlotantes[id]
+        if f and f.Gui then f.Gui.Enabled = estado end
+    end)
 end
 CrearFlotante("Invisible", "INV", Color3.fromRGB(140, 90, 240),
     function() return HidePosEnabled end, function(s) SetHidePos(s) end)
@@ -1095,8 +1060,6 @@ end
 
 -- =========================================================
 --  🛡 SEGUNDA VERIFICACIÓN (refuerzo) antes de crear la UI.
---  Si el UserId cambia o el primer gate fue omitido, aquí
---  se corta todo antes de construir la interfaz.
 -- =========================================================
 if not WHITELIST[LocalPlayer.UserId] then
     GateDenegar()
@@ -1104,48 +1067,43 @@ if not WHITELIST[LocalPlayer.UserId] then
 end
 
 local Window = WindUI:CreateWindow({
-    Title="TOKI", Icon="sword", Author="TAKEMICHI 🌘", Folder="DENJI•ALEX",
+    Title="TOKI", Icon="sword", Author="Ani ✰", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
-    Background = "rbxassetid://92375880292148",
+    Background = "rbxassetid://93240205574863",
     BackgroundImageTransparency = 0.35,
     HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
-    OpenButton={Title="TAKEMICHI 🌘", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
+    OpenButton={Title="Ani ✫", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
 })
 
+-- =========================================================
+--  💾 GUARDADO NATIVO DE WINDUI (ConfigManager)
+--  Se crea ANTES de construir las pestañas para que todos los
+--  toggles/sliders con Flag se registren solos en la config.
+--  - Se guarda automáticamente cada 2 segundos.
+--  - Al volver a ejecutar el script, AutoLoad restaura todo
+--    (con AutoLoad=true guardado en el archivo).
+--  - Carpeta: WindUI/DENJI•ALEX/config/Alex.json
+-- =========================================================
 local WindConfig = nil
--- ===== NUEVA CONFIG "Alex" + REINICIO DE AJUSTES =====
--- Se borran todas las configuraciones previas (Ajustes, TOKI_Ajustes
--- y Alex) y se crea una config nueva llamada "Alex" con AutoLoad
--- activado: guarda los ajustes cada 2 segundos y los restaura al reiniciar.
 pcall(function()
-    if Window and Window.ConfigManager then
-        pcall(function()
-            if Window.ConfigManager.DeleteConfig then
-                Window.ConfigManager:DeleteConfig("Ajustes")
-                Window.ConfigManager:DeleteConfig("TOKI_Ajustes")
-                Window.ConfigManager:DeleteConfig("Alex")
-            end
-            if Window.ConfigManager.RemoveConfig then
-                Window.ConfigManager:RemoveConfig("Ajustes")
-                Window.ConfigManager:RemoveConfig("TOKI_Ajustes")
-                Window.ConfigManager:RemoveConfig("Alex")
-            end
-        end)
-        WindConfig = Window.ConfigManager:CreateConfig("Alex", true) -- nombre, AutoLoad
-        task.spawn(function()
-            while task.wait(2) do pcall(function() if WindConfig then WindConfig:Save() end end) end
-        end)
-        pcall(function()
-            WindUI:Notify({Title="Config", Content="Ajustes reiniciados · Nueva config Alex creada", Duration=3})
-        end)
-    end
+    WindConfig = Window.ConfigManager:CreateConfig("Alex", true) -- nombre, AutoLoad
 end)
+if WindConfig then
+    task.spawn(function()
+        while task.wait(2) do
+            pcall(function() if WindConfig then WindConfig:Save() end end)
+        end
+    end)
+    pcall(function()
+        WindUI:Notify({Title="Config", Content="Guardado nativo de WindUI activado (Alex)", Duration=3})
+    end)
+end
 
 -- 1. PLAYER
-local PlayerTab = Window:Tab({Title="Player", Icon="user"})
+local PlayerTab = Window:Tab({Title="Perfil", Icon="user"})
 
--- ===== Perfil y rendimiento (codigo nuevo del Player) =====
+-- ===== Perfil y rendimiento =====
 local Stats = game:GetService("Stats")
 local function formatNumber(n)
     local s = tostring(math.floor(n))
@@ -1197,33 +1155,28 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 PlayerTab:Space({Size=6})
--- Cuadro grande que encierra la foto y todos los datos del perfil
-local PerfilSection = PlayerTab:Section({Title="Mi Perfil", Box=true, BoxBorder=true, Opened=true})
+local PerfilSection = PlayerTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
 
--- Foto cuadrada dentro del cuadro grande
-local PerfilThumb = "rbxassetid://6026588573"
-pcall(function()
-    local thumb = Players:GetUserThumbnailAsync(UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
-    if typeof(thumb) == "string" and thumb ~= "" then PerfilThumb = thumb end
-end)
-PerfilSection:Image({Image=PerfilThumb, AspectRatio="1:1", Radius=8})
+local PerfilTopRow = PerfilSection:Group({})
+local PerfilFoto = PerfilTopRow:Paragraph({Title="Foto de Perfil", Thumbnail="rbxassetid://6026588573", ThumbnailSize=100, Size="Small"})
+PerfilTopRow:Space({Size=8})
+local StatsBox = PerfilTopRow:Paragraph({Title="Rendimiento", Desc="• FPS 0\n• Ping 0 ms", Image="activity", ImageSize=14, Size="Small"})
 PerfilSection:Space({Size=8})
 
--- Hileras de 2 cuadros dentro del cuadro grande
 local PerfilRow1 = PerfilSection:Group({})
-local AntiguedadBox = PerfilRow1:Paragraph({Title="Antiguedad", Desc="Cargando...", Image="user", ImageSize=14})
-PerfilRow1:Space({Size=8})
-local CreacionBox = PerfilRow1:Paragraph({Title="Año de Creacion", Desc="Cargando...", Image="calendar", ImageSize=14})
+local AntiguedadBox = PerfilRow1:Paragraph({Title="Antiguedad", Desc="Cargando...", Image="user", ImageSize=14, Size="Small"})
+PerfilRow1:Space({Size=6})
+local CreacionBox = PerfilRow1:Paragraph({Title="Año de Creacion", Desc="Cargando...", Image="calendar", ImageSize=14, Size="Small"})
 
 local PerfilRow2 = PerfilSection:Group({})
-local IdBox = PerfilRow2:Paragraph({Title="UserID", Desc="Cargando...", Image="hash", ImageSize=14})
-PerfilRow2:Space({Size=8})
-local BadgesBox = PerfilRow2:Paragraph({Title="Insignias", Desc="Cargando...", Image="badge", ImageSize=14})
+local IdBox = PerfilRow2:Paragraph({Title="UserID", Desc="Cargando...", Image="hash", ImageSize=14, Size="Small"})
+PerfilRow2:Space({Size=6})
+local BadgesBox = PerfilRow2:Paragraph({Title="Insignias", Desc="Cargando...", Image="badge", ImageSize=14, Size="Small"})
 
 local PerfilRow3 = PerfilSection:Group({})
-local DisplayBox = PerfilRow3:Paragraph({Title="Display", Desc="Cargando...", Image="user", ImageSize=14})
-PerfilRow3:Space({Size=8})
-local UsuarioBox = PerfilRow3:Paragraph({Title="Usuario", Desc="Cargando...", Image="at-sign", ImageSize=14})
+local DisplayBox = PerfilRow3:Paragraph({Title="Display", Desc="Cargando...", Image="user", ImageSize=14, Size="Small"})
+PerfilRow3:Space({Size=6})
+local UsuarioBox = PerfilRow3:Paragraph({Title="Usuario", Desc="Cargando...", Image="at-sign", ImageSize=14, Size="Small"})
 
 task.spawn(function()
     local data = getOwnProfileData(LocalPlayer)
@@ -1234,116 +1187,129 @@ task.spawn(function()
     if DisplayBox and DisplayBox.SetDesc then DisplayBox:SetDesc(data.DisplayName) end
     if UsuarioBox and UsuarioBox.SetDesc then UsuarioBox:SetDesc("@"..data.Username) end
 end)
-
-PlayerTab:Space({Size=8})
-local PerfSection = PlayerTab:Section({Title="Rendimiento", Box=true, BoxBorder=true, Opened=true})
-local PerfRow = PerfSection:Group({})
-local FPSBox = PerfRow:Paragraph({Title="FPS", Desc="0", Image="activity", ImageSize=14})
-PerfRow:Space({Size=8})
-local PingBox = PerfRow:Paragraph({Title="Ping", Desc="0 ms", Image="info", ImageSize=14})
+task.spawn(function()
+    local ok, thumb = pcall(function()
+        return Players:GetUserThumbnailAsync(
+            UserId,
+            Enum.ThumbnailType.HeadShot,
+            Enum.ThumbnailSize.Size420x420
+        )
+    end)
+    pcall(function()
+        local base = PerfilFoto and PerfilFoto.ParagraphFrame
+        local cont = base and base.UIElements and base.UIElements.Container
+        if not cont then return end
+        local lay = cont:FindFirstChildOfClass("UIListLayout")
+        if lay then lay.HorizontalAlignment = Enum.HorizontalAlignment.Center end
+        for _, d in ipairs(cont:GetDescendants()) do
+            if d:IsA("ImageLabel") then
+                local enTitulo = false
+                local p = d.Parent
+                while p and p ~= cont do
+                    if p.Name == "TitleFrame" then enTitulo = true break end
+                    p = p.Parent
+                end
+                if not enTitulo then
+                    d.AnchorPoint = Vector2.new(0.5, 0.5)
+                    d.Position = UDim2.new(0.5, 0, 0.5, 0)
+                    d.Size = UDim2.new(0, 96, 0, 96)
+                    d.BackgroundColor3 = Color3.new(1, 1, 1)
+                    d.BackgroundTransparency = 1
+                    d.ImageColor3 = Color3.new(1, 1, 1)
+                    d.ImageTransparency = 0
+                    d.BorderSizePixel = 0
+                    d.ScaleType = Enum.ScaleType.Fit
+                    d.ZIndex = 5
+                    for _, c in ipairs(d:GetChildren()) do
+                        if c:IsA("UICorner") then c.CornerRadius = UDim.new(0, 10) end
+                    end
+                    if ok and typeof(thumb) == "string" and thumb ~= "" then
+                        d.Image = thumb
+                    end
+                end
+            end
+        end
+    end)
+end)
 task.spawn(function()
     while task.wait(0.5) do
-        if FPSBox and FPSBox.SetDesc then FPSBox:SetDesc(tostring(currentFPS)) end
-        if PingBox and PingBox.SetDesc then PingBox:SetDesc(currentPing.." ms") end
+        if StatsBox and StatsBox.SetDesc then
+            StatsBox:SetDesc("• FPS "..currentFPS.."\n• Ping "..currentPing.." ms")
+        end
     end
 end)
 
-PlayerTab:Space({Size=10})
-PlayerTab:Section({Title="Scripts Externos", TextSize=18}); PlayerTab:Space({Size=6})
-local PlExt = PlayerTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
-local PlExtRow1 = PlExt:Group({})
-PlExtRow1:Button({Title="autobug", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
+-- 2. COMBATE
+local MainTab = Window:Tab({Title="Combate", Icon="home"})
+MainTab:Section({Title="Funciones Principales", TextSize=20}); MainTab:Space({Size=6})
+MainTab:Section({Title="Golpe", TextSize=18}); MainTab:Space({Size=6})
+-- Tarjeta: toggle real + mini-toggle Flotante en la misma fila
+local FlashRow = MainTab:Group({})
+FlashRow:Toggle({Flag="tog_1", Title="Golpe", Def=false, Callback=SetFlashAttack})
+FlashRow:Space({Size=8})
+FlashRow:Toggle({Flag="tog_f1", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("Ataque", s) end})
+MainTab:Space({Size=8})
+-- (botón "Teleport a Ti" eliminado a petición del usuario)
+local MainRowTPW = MainTab:Group({})
+MainRowTPW:Toggle({Flag="tog_2", Title="TPWalk", Def=false, Callback=SetTPWalk})
+MainRowTPW:Space({Size=8})
+MainRowTPW:Toggle({Flag="tog_f2", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("TPWalk", s) end})
+MainTab:Space({Size=8})
+MainTab:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
+MainTab:Space({Size=8})
+-- ⚡ PISAR AUTOMÁTICO — Toggle nativo de WindUI ()
+MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar", Def=false, Callback=alternarSpam})
+MainTab:Space({Size=8})
+local MainRow2 = MainTab:Group({})
+MainRow2:Toggle({Flag="tog_5", Title="infjump", Def=false, Callback=function(s) SetInfJump(s) end})
+MainTab:Space({Size=8})
+local MainRow4 = MainTab:Group({})
+MainRow4:Toggle({Flag="tog_9", Title="Invisible", Def=false, Callback=SetHidePos})
+MainRow4:Space({Size=8})
+MainRow4:Toggle({Flag="tog_f3", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("Invisible", s) end})
+MainTab:Space({Size=8})
+local MainRow5 = MainTab:Group({})
+MainRow5:Toggle({Flag="tog_13", Title="Auto-Caminar", Def=false, Callback=SetAutoWalk})
+MainRow5:Space({Size=8})
+MainRow5:Toggle({Flag="tog_f4", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("AutoWalk", s) end})
+MainTab:Space({Size=12})
+
+-- 2.5 +SCRIPTS
+do
+local ScriptsTab = Window:Tab({Title="+scripts", Icon="code"})
+ScriptsTab:Section({Title="Scripts Externos", TextSize=18}); ScriptsTab:Space({Size=6})
+local ExtScripts = ScriptsTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
+local ScrRow1 = ExtScripts:Group({})
+ScrRow1:Button({Title="autobug", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
     pcall(function()
         loadstring(game:HttpGet("https://pastebin.com/raw/8kXjLwZc"))()
         WindUI:Notify({Title="autobug", Content="Script ejecutado", Duration=3})
     end)
 end})
-PlExtRow1:Space({Size=8})
-local PlExtRow2 = PlExt:Group({})
-PlExtRow2:Button({Title="Bring", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
+ScrRow1:Space({Size=8})
+ScrRow1:Button({Title="Bring", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
     pcall(function()
         loadstring(game:HttpGet("https://raw.githubusercontent.com/alex001xx/Loop/refs/heads/main/Toki"))()
         WindUI:Notify({Title="Bring", Content="Script ejecutado", Duration=3})
     end)
 end})
-
--- 2. MAIN
-local MainTab = Window:Tab({Title="Main", Icon="home"})
-MainTab:Section({Title="Funciones Principales", TextSize=20}); MainTab:Space({Size=6})
-MainTab:Section({Title="Ataque Rapido", TextSize=18}); MainTab:Space({Size=6})
-local FlashRow = MainTab:Group({})
-FlashRow:Toggle({Flag="tog_1", Title="Activar Ataque Rapido", Def=false, Callback=SetFlashAttack})
-FlashRow:Space({Size=8})
-FlashRow:Slider({Flag="sli_1", Title="Multiplicador", Step=1, Value={Min=1,Max=30,Default=5}, Callback=function(v) FlashMultiplier = v end})
-MainTab:Space({Size=12})
-local MainRow1 = MainTab:Group({})
-MainRow1:Button({Title="Teleport a Ti", Icon="map-pin", Justify="Center", Callback=function() local m=LocalPlayer:GetMouse(); if RootPart then RootPart.CFrame=CFrame.new(m.Hit.Position+Vector3.new(0,3,0)) end end})
-MainRow1:Space({Size=8})
-MainRow1:Toggle({Flag="tog_2", Title="TPWalk (Bypass)", Def=false, Callback=SetTPWalk})
-MainTab:Space({Size=8})
-MainTab:Slider({Flag="sli_2", Title="Velocidad TPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
-MainTab:Space({Size=8})
--- ⚡ PISAR AUTOMÁTICO — Toggle nativo de WindUI (🍁)
-MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar automático (🍁)", Def=false, Callback=alternarSpam})
-MainTab:Space({Size=8})
-local MainRow2 = MainTab:Group({})
-MainRow2:Toggle({Flag="tog_5", Title="Salto Infinito", Def=false, Callback=function(s) SetInfJump(s) end})
-MainTab:Space({Size=8})
-local MainRow3 = MainTab:Group({})
-MainRow3:Toggle({Flag="tog_6", Title="Sin Friccion", Def=false, Callback=function(s) NoFrictionEnabled=s end})
-MainRow3:Space({Size=8})
-MainRow3:Toggle({Flag="tog_7", Title="Sin Gravedad", Def=false, Callback=function(s) if Humanoid then Humanoid.GravityScale=s and 0 or 1 end end})
-MainTab:Space({Size=8})
-local MainRow4 = MainTab:Group({})
-MainRow4:Toggle({Flag="tog_8", Title="Invisible (Local)", Def=false, Callback=function(s) InvisibleEnabled=s; if Character then for _,v in pairs(Character:GetDescendants()) do if v:IsA("BasePart") then v.LocalTransparencyModifier=s and 1 or 0 end end end end})
-MainRow4:Space({Size=8})
-MainRow4:Toggle({Flag="tog_9", Title="Invisible Ultra (Oculta Posicion) [G]", Def=false, Callback=SetHidePos})
-MainTab:Space({Size=12})
-MainTab:Section({Title="Botones Flotantes (toca para prender/apagar)", TextSize=18}); MainTab:Space({Size=6})
-local FlotSec = MainTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
-FlotSec:Toggle({Flag="tog_10", Title="Mostrar Boton: Invisible Ultra", Def=false, Callback=function(s) if BotonesFlotantes.Invisible then BotonesFlotantes.Invisible.Gui.Enabled = s end end})
-FlotSec:Space({Size=6})
-FlotSec:Toggle({Flag="tog_11", Title="Mostrar Boton: TPWalk (Bypass)", Def=false, Callback=function(s) if BotonesFlotantes.TPWalk then BotonesFlotantes.TPWalk.Gui.Enabled = s end end})
-FlotSec:Space({Size=6})
-FlotSec:Toggle({Flag="tog_12", Title="Mostrar Boton: Ataque Rapido", Def=false, Callback=function(s) if BotonesFlotantes.Ataque then BotonesFlotantes.Ataque.Gui.Enabled = s end end})
-MainTab:Space({Size=12})
-MainTab:Section({Title="Ajustes de Movimiento", TextSize=18}); MainTab:Space({Size=6})
-local MainSliders = MainTab:Section({Title="Sliders Rapidos", Box=true, BoxBorder=true, Opened=true})
-MainSliders:Slider({Flag="sli_3", Title="WalkSpeed", Step=1, Value={Min=16,Max=250,Default=16}, Callback=function(v) if Humanoid then Humanoid.WalkSpeed=v end end}); MainSliders:Space({Size=6})
-MainSliders:Slider({Flag="sli_4", Title="JumpPower", Step=1, Value={Min=50,Max=350,Default=50}, Callback=function(v) if Humanoid then Humanoid.JumpPower=v end end}); MainSliders:Space({Size=6})
-MainSliders:Slider({Flag="sli_5", Title="Gravedad", Step=0.1, Value={Min=0,Max=2,Default=1}, Callback=function(v) if Humanoid then Humanoid.GravityScale=v end end}); MainSliders:Space({Size=6})
-MainSliders:Toggle({Flag="tog_13", Title="Auto-Caminar (Hacia Adelante)", Def=false, Callback=SetAutoWalk})
-MainTab:Space({Size=12})
-MainTab:Section({Title="Acciones Rapidas", TextSize=18}); MainTab:Space({Size=6})
-local MainA1 = MainTab:Group({})
-MainA1:Button({Title="Server Hop", Icon="shuffle", Justify="Center", Callback=ServerHop}); MainA1:Space({Size=8})
-MainA1:Button({Title="Rejoin (Mismo Server)", Icon="refresh-cw", Justify="Center", Callback=function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId) end})
-MainTab:Space({Size=8})
-local MainA2 = MainTab:Group({})
-MainA2:Button({Title="Copiar Coordenadas", Icon="clipboard", Justify="Center", Callback=function() if RootPart then local p=RootPart.Position; setclipboard(math.floor(p.X)..", "..math.floor(p.Y)..", "..math.floor(p.Z)); WindUI:Notify({Title="Copiado", Content="Coordenadas copiadas", Duration=2}) end end})
-MainA2:Space({Size=8})
-MainA2:Button({Title="TP desde Portapapeles", Icon="map-pin", Justify="Center", Callback=function() local clip=""; pcall(function() clip=getclipboard() end); if not clip or clip=="" then WindUI:Notify({Title="Error", Content="Portapapeles vacio", Duration=2}) else TeleportToCoords(clip) end end})
-MainTab:Space({Size=8})
-local MainA3 = MainTab:Group({})
-MainA3:Button({Title="Volver al Spawn", Icon="home", Justify="Center", Callback=function() if RootPart then RootPart.CFrame=SpawnCFrame; RootPart.Velocity=Vector3.new(0,0,0); WindUI:Notify({Title="Spawn", Content="Volviste al spawn", Duration=2}) end end})
-MainA3:Space({Size=8})
-MainA3:Button({Title="Reiniciar Personaje", Icon="refresh-cw", Justify="Center", Callback=function() if Character and Humanoid then Humanoid.Health=0 end end})
-MainTab:Space({Size=12})
-MainTab:Section({Title="Scripts Externos", TextSize=18}); MainTab:Space({Size=6})
-local ExtScripts = MainTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
-ExtScripts:Button({Title="Teleport visual Boys", Desc="Ejecutar script", Icon="play", Justify="Left", Callback=function()
+ExtScripts:Space({Size=8})
+local ScrRow2 = ExtScripts:Group({})
+ScrRow2:Button({Title="Teleport visual Boys", Desc="Ejecutar script", Icon="play", Justify="Center", Callback=function()
     pcall(function()
         loadstring(game:HttpGet("https://pastebin.com/raw/4vL0qwVd"))()
         WindUI:Notify({Title="Teleport visual Boys", Content="Script ejecutado", Duration=3})
     end)
 end})
-ExtScripts:Space({Size=10})
-ExtScripts:Button({Title="Teleport visual Girls", Desc="Ejecutar script", Icon="play", Justify="Left", Callback=function()
+ScrRow2:Space({Size=8})
+ScrRow2:Button({Title="Teleport visual Girls", Desc="Ejecutar script", Icon="play", Justify="Center", Callback=function()
     pcall(function()
         loadstring(game:HttpGet("https://pastebin.com/raw/x9ivUUsh"))()
         WindUI:Notify({Title="Teleport visual Girls", Content="Script ejecutado", Duration=3})
     end)
 end})
+ScriptsTab:Space({Size=12})
+end
 
 -- 3. TARGET
 local TargetTab = Window:Tab({Title="Target", Icon="crosshair"})
@@ -1351,7 +1317,24 @@ TargetTab:Section({Title="Seleccionar Objetivo", TextSize=20}); TargetTab:Space(
 local TargetSel = TargetTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
 TargetAvatarImg = TargetSel:Image({Image="rbxassetid://10818605405", ImageSize=80})
 TargetSel:Space({Size=6})
-TargetDropdown = TargetSel:Dropdown({Title="Jugador Objetivo", Values=GetPlayerNames(false), Value=1, Callback=function(s) TargetSelect(s) end})
+local function TargetPlayerValues()
+    local vals = {"Nadie (detener)"}
+    for _, p in ipairs(Players:GetPlayers()) do
+        if p ~= LocalPlayer then
+            local thumb = nil
+            pcall(function()
+                thumb = Players:GetUserThumbnailAsync(p.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+            end)
+            local etiqueta = (p.DisplayName ~= p.Name) and (p.DisplayName.."  •  ") or ""
+            table.insert(vals, {Title=p.Name, Desc=etiqueta.."@"..p.Name, Icon=thumb, IconSize=16})
+        end
+    end
+    return vals
+end
+TargetDropdown = TargetSel:Dropdown({Title="Jugador Objetivo", Values={"Nadie (detener)"}, AllowNone=true, Callback=function(s)
+    local n = (type(s) == "table") and s.Title or s
+    TargetSelect(n)
+end})
 TargetSel:Space({Size=6})
 pcall(function()
     TargetSel:TextBox({Title="Nombre (o parte del display)", PlaceholderText="@nombre...", Callback=function(t) TargetNameInput = t end})
@@ -1381,11 +1364,36 @@ TargetBtnRow:Button({Title="Herramienta de Clic", Icon="mouse-pointer", Justify=
 end})
 TargetSel:Space({Size=6})
 TargetSel:Button({Title="Recargar Lista de Jugadores", Icon="refresh-cw", Justify="Center", Callback=function()
-    pcall(function() if TargetDropdown then TargetDropdown:Refresh(GetPlayerNames(false)) end end)
+    pcall(function() if TargetDropdown then TargetDropdown:Refresh(TargetPlayerValues()) end end)
     WindUI:Notify({Title="Target", Content="Lista recargada", Duration=2})
 end})
 TargetSel:Space({Size=6})
 TargetInfoParagraph = TargetSel:Paragraph({Title="Informacion del Objetivo", Desc="UserID: —\nDisplay: —\nAccountAge: —", Image="info", ImageSize=14})
+task.spawn(function()
+    task.wait(0.3)
+    pcall(function() if TargetDropdown then TargetDropdown:Refresh(TargetPlayerValues()) end end)
+end)
+pcall(function()
+    local dm = TargetDropdown and TargetDropdown.DropdownMenu
+    local els = dm and dm.UIElements
+    local menu = els and els.Menu
+    local canvas = els and els.MenuCanvas
+    if menu then
+        menu.ImageColor3 = Color3.fromRGB(255, 255, 255)
+        menu.ImageTransparency = 0.35
+    end
+    local function EstilarFila(desc)
+        if not desc then return end
+        if desc:IsA("ImageLabel") and desc.Name == "TabItem" then
+            desc.ImageColor3 = Color3.fromRGB(255, 255, 255)
+            desc.ImageTransparency = 0.45
+        end
+    end
+    if canvas then
+        canvas.DescendantAdded:Connect(EstilarFila)
+        for _, d in ipairs(canvas:GetDescendants()) do EstilarFila(d) end
+    end
+end)
 TargetTab:Space({Size=10})
 TargetTab:Section({Title="Toggles de Objetivo (2 por linea)", TextSize=18}); TargetTab:Space({Size=6})
 -- NOTA: estos toggles de Target NO llevan Flag a proposito:
@@ -1446,6 +1454,32 @@ TAR2:Button({Title="Lista Blanca (agregar/quitar)", Icon="shield-check", Justify
 end})
 TAR2:Space({Size=8})
 TAR2:Button({Title="Limpiar Objetivo", Icon="x", Justify="Center", Callback=function() TargetSelect(nil) end})
+
+TargetAct:Space({Size=6})
+local TAR3 = TargetAct:Group({})
+TAR3:Button({Title="Mirar al Objetivo", Icon="eye", Justify="Center", Callback=function()
+    local t=TargetCurrent(); if not t then WindUI:Notify({Title="Target", Content="Sin objetivo", Duration=2}); return end
+    local h=t.Character and t.Character:FindFirstChildOfClass("Humanoid")
+    if h then workspace.CurrentCamera.CameraSubject=h; WindUI:Notify({Title="Target", Content="Mirando a "..t.Name, Duration=2}) end
+end})
+TAR3:Space({Size=8})
+TAR3:Button({Title="Copiar UserID", Icon="clipboard", Justify="Center", Callback=function()
+    local t=TargetCurrent(); if not t then WindUI:Notify({Title="Target", Content="Sin objetivo", Duration=2}); return end
+    pcall(function() setclipboard(tostring(t.UserId)) end)
+    WindUI:Notify({Title="Target", Content="ID "..t.UserId.." copiado", Duration=2})
+end})
+
+TargetAct:Space({Size=6})
+local TAR4 = TargetAct:Group({})
+TAR4:Button({Title="TP Todos a Ti", Icon="users", Justify="Center", Callback=TPAllToMe})
+TAR4:Space({Size=8})
+TAR4:Button({Title="Empujar Lejos", Icon="chevrons-up", Justify="Center", Callback=function()
+    local t=TargetCurrent(); local r=TargetGetRoot(LocalPlayer)
+    if not t or not r then WindUI:Notify({Title="Target", Content="Sin objetivo", Duration=2}); return end
+    local tr=TargetGetRoot(t)
+    if tr then pcall(function() tr.Velocity=(tr.Position-r.Position).Unit*260 + Vector3.new(0,130,0) end) end
+    WindUI:Notify({Title="Target", Content="Empujando a "..t.Name, Duration=2})
+end})
 TargetTab:Space({Size=12})
 
 -- 4. RJ=New.SV
@@ -1730,6 +1764,10 @@ pcall(function()
 end)
 RJTab:Space({Size=8})
 RJTab:Button({Title="Abrir / Cerrar Lista de Servidores", Icon="globe", Justify="Center", Callback=ToggleListaServidores})
+RJTab:Space({Size=8})
+RJTab:Button({Title="Rejoin (Mismo Server)", Icon="refresh-cw", Justify="Center", Callback=function()
+    pcall(function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId) end)
+end})
 RJTab:Space({Size=12})
 task.spawn(function()
     while task.wait(1) do
@@ -1739,32 +1777,481 @@ task.spawn(function()
     end
 end)
 
+-- 🛡 Nuevo escudo: Protector Sentado (integrado al toggle, sin boton flotante)
+local SetProtector
+local GetProtEnabled
+do
+local ProtEnabled = false
+local ProtConexiones = {}
+
+function SetProtector(s)
+    ProtEnabled = s
+    if s then
+        ProtConexiones.Bucle = RunService.Heartbeat:Connect(function()
+            local Pj = LocalPlayer.Character
+            if not Pj then return end
+            local Hum = Pj:FindFirstChildWhichIsA("Humanoid")
+            local Raiz = Pj:FindFirstChild("HumanoidRootPart")
+            if not Hum or not Raiz then return end
+            Hum.Sit = true
+            Hum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
+            Hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+            Hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+            Hum:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
+            Hum.AutoRotate = true
+            Hum.PlatformStand = false
+            Raiz.RotVelocity = Vector3.zero
+            for _, Pieza in Pj:GetChildren() do
+                if Pieza:IsA("Weld") or Pieza:IsA("WeldConstraint") or Pieza:IsA("Motor6D") then
+                    if Pieza.Name ~= "RootJoint" and Pieza.Name ~= "Neck" and Pieza.Name ~= "Waist"
+                    and not Pieza:FindFirstAncestorWhichIsA("Tool") then
+                        Pieza:Destroy()
+                    end
+                end
+            end
+        end)
+    else
+        for _, C in pairs(ProtConexiones) do pcall(function() C:Disconnect() end) end
+        ProtConexiones = {}
+        local Pj = LocalPlayer.Character
+        if Pj then
+            local H = Pj:FindFirstChildWhichIsA("Humanoid")
+            if H then
+                H:SetStateEnabled(Enum.HumanoidStateType.Seated, true)
+                H:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
+                H:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, true)
+                H:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, true)
+                H.Sit = false
+                task.wait(0.05)
+                H.Sit = false
+                H.PlatformStand = false
+                H.AutoRotate = true
+                H.WalkSpeed = H.WalkSpeed > 0 and H.WalkSpeed or 16
+                H.JumpPower = H.JumpPower > 0 and H.JumpPower or 50
+            end
+        end
+    end
+end
+
+GetProtEnabled = function() return ProtEnabled end
+
+LocalPlayer.CharacterAdded:Connect(function()
+    task.wait(0.2)
+    if ProtEnabled then
+        ProtEnabled = false
+        SetProtector(true)
+    end
+end)
+end
+
+-- 🛡 Anti-Fling u6mi v6
+local U6mi = {}
+do
+local HttpService = game:GetService("HttpService")
+
+local Config = {
+	NullifyPlayerCollisions = true,
+	NullifyHighSpeedParts   = true,
+	HardVelocityClamp       = true,
+	AnchorIdle              = false,
+	AntiRagdoll             = false,
+	AntiHug                 = true,
+	MaxAllowedSpeed         = 65,
+	ThreatSpeedThreshold    = 85,
+	ScanRadius              = 35,
+}
+U6mi.Config = Config
+
+local SaveName = "u6mi_AntiFling_Settings.json"
+
+local function SaveConfig()
+	if typeof(writefile) ~= "function" then return end
+	local ok, data = pcall(function()
+		return HttpService:JSONEncode({
+			NullifyPlayerCollisions = Config.NullifyPlayerCollisions,
+			NullifyHighSpeedParts   = Config.NullifyHighSpeedParts,
+			HardVelocityClamp       = Config.HardVelocityClamp,
+			AnchorIdle              = Config.AnchorIdle,
+			AntiRagdoll             = Config.AntiRagdoll,
+			AntiHug                 = Config.AntiHug,
+			MaxAllowedSpeed         = Config.MaxAllowedSpeed,
+			ThreatSpeedThreshold    = Config.ThreatSpeedThreshold,
+			ScanRadius              = Config.ScanRadius,
+		})
+	end)
+	if ok and type(data) == "string" then
+		pcall(writefile, SaveName, data)
+	end
+end
+
+local function LoadConfig()
+	if typeof(isfile) ~= "function" or typeof(readfile) ~= "function" then return end
+	local okExists, exists = pcall(isfile, SaveName)
+	if not okExists or not exists then return end
+	local okRead, raw = pcall(readfile, SaveName)
+	if not okRead or type(raw) ~= "string" or raw == "" then return end
+	local okDecode, saved = pcall(function()
+		return HttpService:JSONDecode(raw)
+	end)
+	if not okDecode or type(saved) ~= "table" then return end
+	for key, value in pairs(saved) do
+		if Config[key] ~= nil and type(Config[key]) == type(value) then
+			Config[key] = value
+		end
+	end
+end
+
+pcall(LoadConfig)
+
+local State = {
+	Running = true,
+	Connections = {},
+	CharacterConnections = {},
+	PlayerConnections = {},
+	ModifiedParts = {},
+	RootPart = nil,
+	Humanoid = nil,
+	LastTriggerTime = 0,
+	LastScanTime = 0,
+}
+
+local AntiHug = {
+	enabled = Config.AntiHug,
+	connection = nil,
+	root = nil,
+	humanoid = nil,
+	lastState = nil,
+	jumpBurst = 0,
+}
+
+local function AddConnection(list, connection)
+	table.insert(list, connection)
+	return connection
+end
+
+local function ClearConnections(list)
+	for i = #list, 1, -1 do
+		local conn = list[i]
+		if conn and conn.Connected then conn:Disconnect() end
+		list[i] = nil
+	end
+end
+
+local function RestoreModifiedParts()
+	for part in pairs(State.ModifiedParts) do
+		if part and part.Parent then
+			pcall(function() part.CanCollide = true end)
+		end
+	end
+	table.clear(State.ModifiedParts)
+end
+
+local CollisionShield = {}
+
+function CollisionShield.DisablePartCollide(part)
+	if not part or not part:IsA("BasePart") then return end
+	if part.CanCollide and State.ModifiedParts[part] == nil then
+		State.ModifiedParts[part] = true
+	end
+	if part.CanCollide then part.CanCollide = false end
+end
+
+function CollisionShield.ProcessPlayerCharacter(player, character)
+	if player == LocalPlayer or not character then return end
+	if not Config.NullifyPlayerCollisions then return end
+	for _, desc in ipairs(character:GetDescendants()) do
+		if desc:IsA("BasePart") then CollisionShield.DisablePartCollide(desc) end
+	end
+end
+
+function CollisionShield.BindPlayer(player)
+	if player == LocalPlayer then return end
+	if player.Character then
+		CollisionShield.ProcessPlayerCharacter(player, player.Character)
+	end
+	AddConnection(State.PlayerConnections, player.CharacterAdded:Connect(function(char)
+		task.wait(0.1)
+		CollisionShield.ProcessPlayerCharacter(player, char)
+	end))
+end
+
+function CollisionShield.ScanNearbyThreats()
+	if not Config.NullifyHighSpeedParts then return end
+	local root = State.RootPart
+	if not root then return end
+	local now = os.clock()
+	if (now - State.LastScanTime) < 0.08 then return end
+	State.LastScanTime = now
+
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { LocalPlayer.Character }
+
+	local parts = workspace:GetPartBoundsInRadius(root.Position, Config.ScanRadius, params)
+	for _, part in ipairs(parts) do
+		if part:IsA("BasePart") and not part.Anchored and part.CanCollide then
+			if part.AssemblyLinearVelocity.Magnitude > Config.ThreatSpeedThreshold
+				or part.AssemblyAngularVelocity.Magnitude > 25 then
+				CollisionShield.DisablePartCollide(part)
+				State.LastTriggerTime = now
+			end
+		end
+	end
+end
+
+local PhysicsEngine = {}
+
+function PhysicsEngine.BindCharacter(character)
+	ClearConnections(State.CharacterConnections)
+	State.RootPart = nil
+	State.Humanoid = nil
+	if not character then return end
+
+	local root = character:WaitForChild("HumanoidRootPart", 5)
+	local hum = character:WaitForChild("Humanoid", 5)
+	if not root or not hum then return end
+
+	State.RootPart = root
+	State.Humanoid = hum
+
+	AddConnection(State.CharacterConnections, hum.Died:Connect(function()
+		if State.RootPart then State.RootPart.Anchored = false end
+		State.RootPart = nil
+		State.Humanoid = nil
+	end))
+end
+
+function PhysicsEngine.PrePhysicsStep()
+	local root = State.RootPart
+	local hum = State.Humanoid
+	if not root or not hum or hum.Health <= 0 then return end
+
+	if Config.NullifyPlayerCollisions then
+		for _, plr in ipairs(Players:GetPlayers()) do
+			if plr ~= LocalPlayer and plr.Character then
+				for _, part in ipairs(plr.Character:GetChildren()) do
+					if part:IsA("BasePart") and part.CanCollide then
+						CollisionShield.DisablePartCollide(part)
+					end
+				end
+			end
+		end
+	end
+
+	if Config.AnchorIdle then
+		local moving = hum.MoveDirection.Magnitude > 0.05
+		local st = hum:GetState()
+		local airborne = hum.Jump or st == Enum.HumanoidStateType.Freefall or st == Enum.HumanoidStateType.Jumping
+		if not moving and not airborne then
+			root.Anchored = true
+			root.AssemblyLinearVelocity = Vector3.zero
+			root.AssemblyAngularVelocity = Vector3.zero
+			return
+		else
+			root.Anchored = false
+		end
+	elseif root.Anchored then
+		root.Anchored = false
+	end
+
+	if Config.HardVelocityClamp then
+		local lv = root.AssemblyLinearVelocity
+		local horiz = Vector3.new(lv.X, 0, lv.Z)
+		if horiz.Magnitude > Config.MaxAllowedSpeed then
+			local clamped = horiz.Unit * math.min(hum.WalkSpeed + 4, Config.MaxAllowedSpeed)
+			root.AssemblyLinearVelocity = Vector3.new(clamped.X, math.clamp(lv.Y, -150, 80), clamped.Z)
+			State.LastTriggerTime = os.clock()
+		end
+		if root.AssemblyAngularVelocity.Magnitude > 12 then
+			root.AssemblyAngularVelocity = Vector3.zero
+			State.LastTriggerTime = os.clock()
+		end
+	end
+end
+
+function PhysicsEngine.PostPhysicsStep()
+	local root = State.RootPart
+	local hum = State.Humanoid
+	if not root or not hum or hum.Health <= 0 then return end
+
+	CollisionShield.ScanNearbyThreats()
+
+	if Config.HardVelocityClamp and not root.Anchored then
+		local lv = root.AssemblyLinearVelocity
+		local horiz = Vector3.new(lv.X, 0, lv.Z)
+		if horiz.Magnitude > Config.MaxAllowedSpeed then
+			local clamped = horiz.Unit * math.min(hum.WalkSpeed + 4, Config.MaxAllowedSpeed)
+			root.AssemblyLinearVelocity = Vector3.new(clamped.X, math.clamp(lv.Y, -150, 80), clamped.Z)
+			State.LastTriggerTime = os.clock()
+		end
+		if root.AssemblyAngularVelocity.Magnitude > 12 then
+			root.AssemblyAngularVelocity = Vector3.zero
+			State.LastTriggerTime = os.clock()
+		end
+	end
+
+	if Config.AntiRagdoll then
+		local st = hum:GetState()
+		if st == Enum.HumanoidStateType.FallingDown or st == Enum.HumanoidStateType.Ragdoll or st == Enum.HumanoidStateType.Physics then
+			hum:ChangeState(Enum.HumanoidStateType.GettingUp)
+			State.LastTriggerTime = os.clock()
+		end
+	end
+end
+
+local function ahLoad()
+	AntiHug.root = State.RootPart
+	AntiHug.humanoid = State.Humanoid
+end
+
+local function ahStart()
+	if AntiHug.connection then return end
+	ahLoad()
+	if not AntiHug.root or not AntiHug.humanoid then return end
+	AntiHug.lastState = AntiHug.humanoid:GetState()
+	AntiHug.jumpBurst = 0
+
+	AntiHug.connection = RunService.RenderStepped:Connect(function()
+		if not AntiHug.enabled or not AntiHug.root or not AntiHug.humanoid then return end
+		local currentState = AntiHug.humanoid:GetState()
+		if AntiHug.lastState and currentState ~= AntiHug.lastState then
+			if currentState == Enum.HumanoidStateType.Physics
+				or currentState == Enum.HumanoidStateType.Ragdoll
+				or AntiHug.humanoid.PlatformStand then
+				AntiHug.jumpBurst = 8
+			end
+		end
+		AntiHug.lastState = currentState
+		if AntiHug.jumpBurst > 0 then
+			AntiHug.humanoid.Jump = true
+			AntiHug.humanoid.PlatformStand = false
+			AntiHug.jumpBurst = AntiHug.jumpBurst - 1
+		end
+	end)
+end
+
+local function ahStop()
+	if AntiHug.connection then
+		AntiHug.connection:Disconnect()
+		AntiHug.connection = nil
+	end
+end
+
+-- Conexiones de fondo
+for _, plr in ipairs(Players:GetPlayers()) do
+	CollisionShield.BindPlayer(plr)
+end
+
+AddConnection(State.Connections, Players.PlayerAdded:Connect(function(plr)
+	CollisionShield.BindPlayer(plr)
+end))
+
+if LocalPlayer.Character then
+	PhysicsEngine.BindCharacter(LocalPlayer.Character)
+end
+
+AddConnection(State.Connections, LocalPlayer.CharacterAdded:Connect(function(newChar)
+	PhysicsEngine.BindCharacter(newChar)
+	task.wait(1.2)
+	ahLoad()
+	if AntiHug.enabled then
+		task.wait(0.2)
+		ahStart()
+	end
+end))
+
+AddConnection(State.Connections, RunService.Stepped:Connect(function()
+	if State.Running then PhysicsEngine.PrePhysicsStep() end
+end))
+
+AddConnection(State.Connections, RunService.Heartbeat:Connect(function()
+	if State.Running then PhysicsEngine.PostPhysicsStep() end
+end))
+
+if Config.AntiHug then
+	AntiHug.enabled = true
+	task.spawn(ahStart)
+end
+
+function U6mi.SetMaster(s)
+	State.Running = s
+	if not s then
+		RestoreModifiedParts()
+		if State.RootPart then State.RootPart.Anchored = false end
+	else
+		if LocalPlayer.Character then PhysicsEngine.BindCharacter(LocalPlayer.Character) end
+		if Config.AntiHug then task.spawn(ahStart) end
+	end
+end
+
+function U6mi.IsRunning() return State.Running end
+
+function U6mi.SetToggle(key, s)
+	Config[key] = s
+	if key == "AntiHug" then
+		AntiHug.enabled = s
+		if s then ahStart() else ahStop() end
+	end
+	if key == "NullifyPlayerCollisions" and not s then
+		RestoreModifiedParts()
+	end
+	SaveConfig()
+end
+
+function U6mi.SetSlider(key, v)
+	Config[key] = v
+	SaveConfig()
+end
+end
+
+-- Botones flotantes extra (azul marino) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
+pcall(function()
+	CrearFlotante("AutoWalk", "CAM", Color3.fromRGB(60, 190, 100),
+		function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end)
+end)
+
 -- 5. ESCUDOS
 local EscudosTab = Window:Tab({Title="Escudos", Icon="shield"})
-EscudosTab:Section({Title="Proteccion y Defensas (reales)", TextSize=20}); EscudosTab:Space({Size=6})
-EscudosTab:Paragraph({Title="Nota", Desc="Anti-Kick solo bloquea kicks de scripts locales. Un kick del servidor no se puede bloquear del lado del cliente.", Image="info", ImageSize=14})
-EscudosTab:Space({Size=8})
-local function shieldPair(t1, cb1, d1, t2, cb2, d2)
-    local r = EscudosTab:Group({})
-    r:Toggle({Flag="tog_24", Title=t1, Def=d1, Callback=cb1}); r:Space({Size=8})
-    r:Toggle({Flag="tog_25", Title=t2, Def=d2, Callback=cb2})
-    EscudosTab:Space({Size=8})
-end
-shieldPair("Anti-AFK (Real)", SetAntiAFK, false,
-           "Anti-Kick (Hook Local)", SetAntiKick, false)
-shieldPair("Anti-Reset (Bloquea Reset)", SetAntiReset, false,
-           "Anti-Sit (No te sientan)", SetAntiSit, false)
-shieldPair("Anti-Fling (Anti-Lanzamiento)", SetAntiFling, false,
-           "Anti-Freeze (Desanclar Auto.)", SetAntiFreeze, false)
-shieldPair("Anti-Ragdoll", function(s) AntiRagdollEnabled = s end, false,
-           "Anti-Void", function(s) AntiVoidEnabled = s end, false)
-shieldPair("No Empuje", function(s) NoPushEnabled = s end, false,
-           "No Retroceso", function(s) NoKnockbackEnabled = s end, false)
-shieldPair("God Mode (Local)", function(s) GodModeEnabled = s end, false,
-           "Auto-Rejoin al Morir", function(s) AutoRejoinEnabled = s end, false)
-shieldPair("Anti-Report (Oculta UI)", SetAntiReport, false,
-           "No Fall Damage", SetNoFallDamage, false)
-EscudosTab:Space({Size=8})
+EscudosTab:Section({Title="Proteccion", TextSize=20}); EscudosTab:Space({Size=6})
+local EscudoSec = EscudosTab:Section({Title="Escudos", Box=true, BoxBorder=true, Opened=true})
+
+local ERow0 = EscudoSec:Group({})
+ERow0:Toggle({Flag="tog_24", Title="Anti-AFK (Real)", Def=false, Callback=SetAntiAFK})
+EscudoSec:Space({Size=6})
+
+local ERow0b = EscudoSec:Group({})
+ERow0b:Toggle({Flag="tog_43", Title="Protector Sentado", Def=false, Callback=SetProtector})
+EscudoSec:Space({Size=6})
+
+local ERow1 = EscudoSec:Group({})
+ERow1:Toggle({Flag="tog_44", Title="Anti-Fling Master", Def=true, Callback=function(s) U6mi.SetMaster(s) end})
+EscudoSec:Space({Size=6})
+
+local ERow1b = EscudoSec:Group({})
+ERow1b:Toggle({Flag="tog_45", Title="Anti-Abrazo / Anti-Agarre", Def=true, Callback=function(s) U6mi.SetToggle("AntiHug", s) end})
+EscudoSec:Space({Size=6})
+
+local ERow2 = EscudoSec:Group({})
+ERow2:Toggle({Flag="tog_46", Title="Anular Colision con Jugadores", Def=true, Callback=function(s) U6mi.SetToggle("NullifyPlayerCollisions", s) end}); ERow2:Space({Size=8})
+ERow2:Toggle({Flag="tog_47", Title="Anular Piezas a Alta Velocidad", Def=true, Callback=function(s) U6mi.SetToggle("NullifyHighSpeedParts", s) end})
+EscudoSec:Space({Size=6})
+
+local ERow3 = EscudoSec:Group({})
+ERow3:Toggle({Flag="tog_48", Title="Bloqueo Doble de Velocidad", Def=true, Callback=function(s) U6mi.SetToggle("HardVelocityClamp", s) end}); ERow3:Space({Size=8})
+ERow3:Toggle({Flag="tog_49", Title="Anclaje Inteligente (Al Parar)", Def=false, Callback=function(s) U6mi.SetToggle("AnchorIdle", s) end})
+EscudoSec:Space({Size=6})
+
+local ERow4 = EscudoSec:Group({})
+ERow4:Toggle({Flag="tog_50", Title="Recuperar Estado (Anti-Caida)", Def=false, Callback=function(s) U6mi.SetToggle("AntiRagdoll", s) end})
+EscudoSec:Space({Size=6})
+
+local ERow5 = EscudoSec:Group({})
+ERow5:Slider({Flag="sli_20", Title="Tope Vel. Propia", Step=10, Value={Min=25,Max=200,Default=65}, Callback=function(v) U6mi.SetSlider("MaxAllowedSpeed", v) end}); ERow5:Space({Size=8})
+ERow5:Slider({Flag="sli_21", Title="Deteccion Amenaza", Step=15, Value={Min=40,Max=250,Default=85}, Callback=function(v) U6mi.SetSlider("ThreatSpeedThreshold", v) end})
+EscudoSec:Space({Size=6})
+
+local ERow6 = EscudoSec:Group({})
+ERow6:Slider({Flag="sli_22", Title="Radio de Escaneo", Step=5, Value={Min=15,Max=80,Default=35}, Callback=function(v) U6mi.SetSlider("ScanRadius", v) end})
 EscudosTab:Space({Size=12})
 
 -- 6. HERRAMIENTAS
@@ -1816,20 +2303,14 @@ Uti:Space({Size=6})
 Uti:Button({Title="Recargar Listas de Jugadores", Icon="refresh-cw", Justify="Center", Callback=function()
     pcall(function() SpectateDropdown:Refresh(GetPlayerNames(true)) end)
     pcall(function() TPPlayerDropdown:Refresh(GetPlayerNames(false)) end)
-    pcall(function() if TargetDropdown then TargetDropdown:Refresh(GetPlayerNames(false)) end end)
+    pcall(function() if TargetDropdown then TargetDropdown:Refresh(TargetPlayerValues()) end end)
     WindUI:Notify({Title="Listas", Content="Jugadores recargados", Duration=2})
 end})
 Uti:Space({Size=8})
-Uti:Button({Title="Server Hop", Icon="shuffle", Justify="Center", Callback=ServerHop}); Uti:Space({Size=6})
 local UB1=Uti:Group({})
 UB1:Button({Title="Copiar Link del Juego", Icon="link", Justify="Center", Callback=function() setclipboard("https://www.roblox.com/games/"..tostring(game.PlaceId)); WindUI:Notify({Title="Copiado", Content="Link copiado", Duration=2}) end})
 UB1:Space({Size=8})
 UB1:Button({Title="Copiar Link del Servidor", Icon="link-2", Justify="Center", Callback=function() setclipboard("roblox://placeId="..tostring(game.PlaceId).."&jobId="..tostring(game.JobId)); WindUI:Notify({Title="Copiado", Content="Link copiado", Duration=2}) end})
-Uti:Space({Size=6})
-local UB2=Uti:Group({})
-UB2:Button({Title="Rejoin", Icon="refresh-cw", Justify="Center", Callback=function() TeleportService:TeleportToPlaceInstance(game.PlaceId, game.JobId) end})
-UB2:Space({Size=8})
-UB2:Button({Title="Volver al Spawn", Icon="home", Justify="Center", Callback=function() if RootPart then RootPart.CFrame=SpawnCFrame; RootPart.Velocity=Vector3.new(0,0,0); WindUI:Notify({Title="Spawn", Content="Volviste", Duration=2}) end end})
 Uti:Space({Size=8})
 CoordsParagraph = Uti:Paragraph({Title="Coordenadas Actuales", Desc="X: 0  Y: 0  Z: 0", Image="map", ImageSize=14})
 H:Space({Size=10})
@@ -1870,6 +2351,33 @@ local CG=Cr:Group({})
 CG:Paragraph({Title="Creador", Desc="Takemichi_01x\n(c) 2026", Image="code", ImageSize=16}); CG:Space({Size=10})
 CG:Paragraph({Title="UI Library", Desc="WindUI v1.6.65\nFootagesus", Image="book", ImageSize=16})
 Cr:Space({Size=8})
+
+-- 📌 FIJAR BOTONES FLOTANTES (anclar / soltar + recordar posición)
+do
+local FijSec = Cr:Section({Title="Botones Flotantes", Box=true, BoxBorder=true, Opened=true})
+local FijRow = FijSec:Group({})
+FijRow:Toggle({Flag="tog_fijar_flot", Title="Fijar Botones (Anclar)", Def=FijarBotonesEnabled, Callback=function(s)
+    FijarBotonesEnabled = s
+    DatosFlot.Fijar = s
+    for _, f in pairs(BotonesFlotantes) do
+        if f.Btn then f.Btn.Draggable = not s end
+    end
+    GuardarDatosFlot()
+    pcall(function() WindUI:Notify({Title="Config", Content=s and "Botones ANCLADOS (no se pueden mover)" or "Botones LIBRES (arrastrables)", Duration=2}) end)
+end})
+FijRow:Space({Size=8})
+FijRow:Button({Title="Centrar Botones (Pos. Inicial)", Icon="layout-grid", Justify="Center", Callback=function()
+    for _, f in pairs(BotonesFlotantes) do
+        if f.Btn then
+            f.Btn.Position = UDim2.new(0.5, -100 + ((f.Indice-1)*64), 0.88, 0)
+        end
+    end
+    pcall(function() WindUI:Notify({Title="Config", Content="Botones centrados en su posición inicial", Duration=2}) end)
+end})
+FijSec:Space({Size=8})
+end
+Cr:Space({Size=8})
+
 local CfgBtns = Cr:Group({})
 CfgBtns:Button({Title="Guardar Config (Alex)", Icon="save", Justify="Center", Callback=function()
     pcall(function() if WindConfig then WindConfig:Save() end end)
@@ -1945,33 +2453,86 @@ pcall(function()
 end)
 pcall(function() AplicarColor(Color3.fromRGB(70, 160, 255)) end)
 
+-- ===== Desactivar minimizado de los cuadros: siempre abiertos y sin flecha =====
+pcall(function()
+    for _, el in pairs(Window.AllElements or {}) do
+        if type(el) == "table" and el.__type == "Section" then
+            pcall(function()
+                if el.Close then el.Close = function() end end
+                if el.Open then
+                    local abrir = el.Open
+                    el.Open = function() pcall(function() abrir(el, true) end) end
+                end
+                local f = el.ElementFrame
+                local outline = f and f:FindFirstChild("Outline")
+                local top = outline and outline:FindFirstChild("Top")
+                if top then
+                    for _, d in ipairs(top:GetDescendants()) do
+                        if d:IsA("ImageLabel") then
+                            local okSize = d.Size.X.Offset > 0 and d.Size.X.Offset <= 24 and d.Size.Y.Offset > 0 and d.Size.Y.Offset <= 24
+                            local sinTexto = true
+                            for _, s in ipairs(d.Parent:GetChildren()) do
+                                if s:IsA("TextLabel") then sinTexto = false break end
+                            end
+                            if okSize and sinTexto then d.Visible = false end
+                        end
+                    end
+                end
+            end)
+        end
+    end
+end)
+
+-- ===== Tarjetas mas pequenas en TODAS las pestañas (menos padding interno) =====
+pcall(function()
+    for _, el in pairs(Window.AllElements or {}) do
+        local f = el.ElementFrame
+        if f then
+            for _, d in ipairs(f:GetDescendants()) do
+                if d:IsA("UIPadding") then
+                    d.PaddingTop = UDim.new(0, math.max(2, math.floor(d.PaddingTop.Offset * 0.5)))
+                    d.PaddingBottom = UDim.new(0, math.max(2, math.floor(d.PaddingBottom.Offset * 0.5)))
+                    d.PaddingLeft = UDim.new(0, math.max(2, math.floor(d.PaddingLeft.Offset * 0.5)))
+                    d.PaddingRight = UDim.new(0, math.max(2, math.floor(d.PaddingRight.Offset * 0.5)))
+                end
+            end
+        end
+    end
+end)
 
 pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
 
--- ===== PINTAR SOLO LAS LETRAS DE ROJO (TextColor3) =====
+-- ===== PINTAR LAS LETRAS DE AZUL MARINO (TextColor3) =====
 pcall(function()
-    local Rojo = Color3.fromRGB(255, 0, 0)
+    local AzulMarino = AZUL_MARINO -- 🔵 azul marino (antes amarillo)
     local function EsTexto(obj)
         return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox"))
     end
-    local function ForzarRojo(inst)
+    local function ForzarColor(inst)
         if not EsTexto(inst) then return end
-        if inst.TextColor3 ~= Rojo then inst.TextColor3 = Rojo end
+        if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
         inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
-            if inst.TextColor3 ~= Rojo then inst.TextColor3 = Rojo end
+            if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+        end)
+        -- Letras un poco mas gruesas
+        pcall(function()
+            local ff = inst.FontFace
+            if ff then
+                inst.FontFace = Font.new(ff.Family, Enum.FontWeight.Bold, ff.Style)
+            end
         end)
         if inst:IsA("TextBox") then
-            if inst.PlaceholderColor3 ~= Rojo then inst.PlaceholderColor3 = Rojo end
+            if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
             inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
-                if inst.PlaceholderColor3 ~= Rojo then inst.PlaceholderColor3 = Rojo end
+                if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
             end)
         end
     end
     local function Recorrer(root)
         if not root then return end
-        ForzarRojo(root)
-        for _, d in ipairs(root:GetDescendants()) do ForzarRojo(d) end
+        ForzarColor(root)
+        for _, d in ipairs(root:GetDescendants()) do ForzarColor(d) end
     end
 
     local WindGui = nil
@@ -2003,7 +2564,7 @@ pcall(function()
 
     local OpenGui = nil
     pcall(function()
-        local tituloBoton = "TAKEMICHI 🌘"
+        local tituloBoton = "Ani"
         local function buscarOpen(contenedor)
             if not contenedor then return end
             for _, sg in ipairs(contenedor:GetChildren()) do
@@ -2034,8 +2595,11 @@ pcall(function()
     end
 end)
 
-WindUI:Notify({Title="TAKEMICHI", Content="v2.1 (ALAN PRO⚡  )", Duration=4})
+WindUI:Notify({Title="Ani ✫", Content="v2.4 (ALAN PRO⚡)", Duration=4})
 WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.." (@"..PlayerName..")", Duration=5})
 
--- La config "Alex" se guarda sola cada 2 segundos y se restaura al
--- reiniciar el script (AutoLoad activado).
+-- La config "Alex" usa el guardado nativo de WindUI (ConfigManager):
+-- se registra sola con los Flags, se guarda cada 2 segundos y con
+-- AutoLoad=true se restaura automaticamente al volver a ejecutar.
+-- Los botones flotantes usan ademas su propio archivo "TokiFlotantes.json"
+-- (posición + estado de Fijado) para recordar el último lugar al re-ejecutar.
