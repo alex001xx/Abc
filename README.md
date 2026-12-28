@@ -1,4 +1,4 @@
--- NANI 🌥 — letras y botones flotantes en azul pastel (fix del pintado)
+-- Nani 🌥 — letras y botones flotantes en azul pastel (fix del pintado)
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
 -- =========================================================
@@ -33,7 +33,7 @@ GodModeEnabled, ClickTPEnabled, AutoJumpEnabled, WalkOnWaterEnabled = false, fal
 FollowPlayerEnabled, SpinBotEnabled, FreezePositionEnabled, InstantRespawnEnabled = false, false, false, false
 FallSpeedCap, SavedPosition, CoordsText, ClickTPConn, SpinConn = 200, nil, "", nil, nil
 AutoWalkEnabled, AutoWalkConn = false, nil
-TPWalkEnabled, TPWalkSpeed, TPWalkConn = false, 0.30, nil
+TPWalkEnabled, TPWalkSpeed, TPWalkConn = false, 0.5, nil
 InvisibleEnabled = false
 HidePosEnabled, HidePosConn, HideParts = false, nil, {}
 AutoClickerEnabled, AutoClickerCPS = false, 10
@@ -153,6 +153,8 @@ local function SetInfJump(state)
         end) end
     else if InfJumpConn then InfJumpConn:Disconnect(); InfJumpConn=nil end end
 end
+
+-- TPWALK NUEVO (Anti-Rubberband + Shift Lock + Joystick OK) — CÓDIGO ORIGINAL EXACTO
 getgenv().TPWalkEnabled = false
 getgenv().TPWalkSpeed = TPWalkSpeed
 local function SetTPWalk(s)
@@ -162,19 +164,27 @@ local function SetTPWalk(s)
         if not TPWalkConn then
             TPWalkConn = RunService.RenderStepped:Connect(function()
                 if not getgenv().TPWalkEnabled then return end
+
                 local character = LocalPlayer.Character
                 if not character then return end
+
                 local humanoid = character:FindFirstChildOfClass("Humanoid")
                 local hrp = character:FindFirstChild("HumanoidRootPart")
                 local camera = workspace.CurrentCamera
+
                 if not humanoid or not hrp or not camera then return end
+
+                -- Anti-Rubberband
                 humanoid.Sit = true
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
                 humanoid.PlatformStand = false
+
+                -- Detectar Shift Lock
                 local shiftLockActivo = (UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter)
+
                 if shiftLockActivo then
                     humanoid.AutoRotate = false
                     local camLook = camera.CFrame.LookVector
@@ -183,10 +193,12 @@ local function SetTPWalk(s)
                 else
                     humanoid.AutoRotate = true
                 end
+
                 if humanoid.MoveDirection.Magnitude > 0.1 then
                     local speedMultiplier = getgenv().TPWalkSpeed * 55
                     hrp.AssemblyLinearVelocity = Vector3.new(
                         humanoid.MoveDirection.X * speedMultiplier,
+                        hrp.AssemblyLinearVelocity.Y,
                         humanoid.MoveDirection.Z * speedMultiplier
                     )
                 end
@@ -563,7 +575,7 @@ end)
 
 -- =================================================================
 --  🔵 BOTONES FLOTANTES (azul pastel) + POSICIÓN GUARDADA
---  - Fondo azul marino pastel (antes verde turquesa)
+--  - Fondo azul pastel (antes verde turquesa)
 --  - La posición se guarda con writefile en "TokiFlotantes.json"
 --  - Al re-ejecutar el script, los botones vuelven al último lugar
 --  - El toggle "Fijar Botones" (pestaña Creditos) los ancla o los libera
@@ -573,10 +585,10 @@ end)
 -- =================================================================
 -- 🎨 Paleta AZUL PASTEL (globales a propósito, misma razón que DatosFlot).
 --    Si quieres el azul más claro/oscuro, cambia solo AZUL_PASTEL.
-AZUL_PASTEL = Color3.fromRGB(160, 200, 250)          -- letras de toda la UI (azul pastel)
-AZUL_PASTEL_FONDO = Color3.fromRGB(45, 70, 120)      -- fondo de los botones flotantes
-AZUL_PASTEL_CLARO = Color3.fromRGB(230, 242, 255)    -- texto claro sobre el fondo azul pastel
-AZUL_PASTEL_BORDE = Color3.fromRGB(120, 165, 235)    -- borde del botón flotante inactivo
+AZUL_PASTEL = Color3.fromRGB(140, 190, 255)          -- letras de toda la UI (azul pastel)
+AZUL_PASTEL_FONDO = Color3.fromRGB(55, 95, 160)      -- fondo de los botones flotantes
+AZUL_PASTEL_CLARO = Color3.fromRGB(220, 235, 255)    -- texto claro sobre el fondo azul pastel
+AZUL_PASTEL_BORDE = Color3.fromRGB(120, 170, 240)    -- borde del botón flotante inactivo
 local BotonesFlotantes = {}
 local FlotCount = 0
 
@@ -621,7 +633,7 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     else
         btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
     end
-    btn.BackgroundColor3 = AZUL_PASTEL_FONDO -- 🔵 azul pastel (antes verde turquesa)
+    btn.BackgroundColor3 = AZUL_PASTEL_FONDO -- 🔵 azul pastel
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
     btn.TextColor3 = AZUL_PASTEL_CLARO -- texto claro para contraste con el azul pastel
@@ -967,7 +979,7 @@ _G.TargetModule = {
 }
 getgenv().TargetModule = _G.TargetModule
 
-local ColorAccent = Color3.fromRGB(135, 175, 240)
+local ColorAccent = Color3.fromRGB(70, 160, 255)
 local RefBordeCirculo, RefBordePerfil, RefTPBtn = nil, nil, nil
 local function AplicarColor(c)
     ColorAccent = c
@@ -982,10 +994,10 @@ local Window = WindUI:CreateWindow({
     Title="Nani 🌥", Icon="skull-crossbones", Author="Takemichi", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
-    Background = "rbxassetid://90366846639456",
+    Background = "rbxassetid://93240205574863",
     BackgroundImageTransparency = 0.35,
-    HideSearchBar = true, Accent=Color3.fromRGB(135,175,240),
-    OpenButton={Title="Nani 🌥 ", Icon="skull-crossbones", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
+    HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
+    OpenButton={Title="Nani 🌥", Icon="skull-crossbones", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
 })
 
 -- =========================================================
@@ -1167,8 +1179,6 @@ MainRowTPW:Toggle({Flag="tog_2", Title="TPWalk", Def=false, Callback=SetTPWalk})
 MainRowTPW:Space({Size=8})
 MainRowTPW:Toggle({Flag="tog_f2", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("TPWalk", s) end})
 MainTab:Space({Size=8})
-MainTab:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
-MainTab:Space({Size=8})
 -- ⚡ PISAR AUTOMÁTICO — Toggle nativo de WindUI ()
 MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar", Def=false, Callback=alternarSpam})
 MainTab:Space({Size=8})
@@ -1201,7 +1211,7 @@ end})
 ScrRow1:Space({Size=8})
 ScrRow1:Button({Title="Bring", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
     pcall(function()
-        loadstring(game:HttpGet("https://pastebin.com/raw/cKMSWXrV"))()
+        loadstring(game:HttpGet("https://pastebin.com/raw/ynEQKneV"))()
         WindUI:Notify({Title="Bring", Content="Script ejecutado", Duration=3})
     end)
 end})
@@ -2363,7 +2373,7 @@ pcall(function()
         if layout then layout.Padding=UDim.new(0,12); layout.Spacing=UDim.new(0,18) end
     end
 end)
-pcall(function() AplicarColor(Color3.fromRGB(135, 175, 240)) end)
+pcall(function() AplicarColor(Color3.fromRGB(70, 160, 255)) end)
 
 -- ===== Desactivar minimizado de los cuadros: siempre abiertos y sin flecha =====
 pcall(function()
@@ -2438,8 +2448,8 @@ do
     local function ForzarColor(inst)
         if not EsTexto(inst) then return end
         if inst.TextColor3 ~= AzulPastel then inst.TextColor3 = AzulPastel end
-        if not inst:GetAttribute("TokiAzulPastel") then
-            inst:SetAttribute("TokiAzulPastel", true)
+        if not inst:GetAttribute("NaniAzul") then
+            inst:SetAttribute("NaniAzul", true)
             -- Defensa: si el tema de WindUI repinta el texto, se vuelve a forzar
             inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
                 if inst.TextColor3 ~= AzulPastel then inst.TextColor3 = AzulPastel end
@@ -2475,7 +2485,7 @@ do
                 for _, d in ipairs(sg:GetDescendants()) do
                     if EsTexto(d) then
                         local t = Trim(d.Text)
-                        if t == "TOKI" or t == "Ani" or t:find("Nani", 1, true) then
+                        if t == "Nani 🌥" or t == "TOKI" or t == "Ani" then
                             return sg
                         end
                     end
@@ -2567,7 +2577,7 @@ do
     IniciarPintadoAzul()
 end
 
-WindUI:Notify({Title="Nani 🌥 ✫", Content="v2.4 (ALAN PRO⚡)", Duration=4})
+WindUI:Notify({Title="Nani 🌥", Content="v2.4 (ALAN PRO⚡)", Duration=4})
 WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.." (@"..PlayerName..")", Duration=5})
 
 -- La config "Alex" usa el guardado nativo de WindUI (ConfigManager):
