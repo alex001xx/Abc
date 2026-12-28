@@ -1059,13 +1059,13 @@ if not WHITELIST[LocalPlayer.UserId] then
 end
 
 local Window = WindUI:CreateWindow({
-    Title="TOKI", Icon="sword", Author="Ani ✰", Folder="DENJI•ALEX",
+    Title="Nani 🌥", Icon="sword", Author="Takemichi 🌘", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
     Background = "rbxassetid://90366846639456",
     BackgroundImageTransparency = 0.35,
     HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
-    OpenButton={Title="Ani ✫", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
+    OpenButton={Title="Nani 🌥", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
 })
 
 -- =========================================================
@@ -1232,7 +1232,7 @@ task.spawn(function()
 end)
 
 -- 2. COMBATE
-local MainTab = Window:Tab({Title="Combate", Icon="home"})
+local MainTab = Window:Tab({Title="Combate", Icon="sword"})
 MainTab:Section({Title="Funciones Principales", TextSize=20}); MainTab:Space({Size=6})
 MainTab:Section({Title="Golpe", TextSize=18}); MainTab:Space({Size=6})
 -- Tarjeta: toggle real + mini-toggle Flotante en la misma fila
