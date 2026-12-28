@@ -1,4 +1,4 @@
--- TOKI — letras y botones flotantes en verde turquesa (fix del pintado)
+-- NANI 🌥 — letras y botones flotantes en azul pastel (fix del pintado)
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
 -- =========================================================
@@ -187,7 +187,6 @@ local function SetTPWalk(s)
                     local speedMultiplier = getgenv().TPWalkSpeed * 55
                     hrp.AssemblyLinearVelocity = Vector3.new(
                         humanoid.MoveDirection.X * speedMultiplier,
-                        hrp.AssemblyLinearVelocity.Y,
                         humanoid.MoveDirection.Z * speedMultiplier
                     )
                 end
@@ -563,8 +562,8 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 -- =================================================================
---  🟢 BOTONES FLOTANTES (verde turquesa) + POSICIÓN GUARDADA
---  - Fondo verde turquesa (antes azul marino)
+--  🔵 BOTONES FLOTANTES (azul pastel) + POSICIÓN GUARDADA
+--  - Fondo azul marino pastel (antes verde turquesa)
 --  - La posición se guarda con writefile en "TokiFlotantes.json"
 --  - Al re-ejecutar el script, los botones vuelven al último lugar
 --  - El toggle "Fijar Botones" (pestaña Creditos) los ancla o los libera
@@ -572,12 +571,12 @@ end)
 --  GLOBALES a propósito (el script ya está cerca del límite de 200
 --  variables locales que impone el compilador de Lua).
 -- =================================================================
--- 🎨 Paleta VERDE TURQUESA (globales a propósito, misma razón que DatosFlot).
---    Si quieres el turquesa más claro/oscuro, cambia solo VERDE_TURQUESA.
-VERDE_TURQUESA = Color3.fromRGB(0, 235, 190)         -- letras de toda la UI (verde turquesa)
-VERDE_TURQUESA_FONDO = Color3.fromRGB(0, 100, 80)    -- fondo de los botones flotantes
-VERDE_TURQUESA_CLARO = Color3.fromRGB(215, 255, 243) -- texto claro sobre el fondo turquesa
-VERDE_TURQUESA_BORDE = Color3.fromRGB(0, 200, 160)   -- borde del botón flotante inactivo
+-- 🎨 Paleta AZUL PASTEL (globales a propósito, misma razón que DatosFlot).
+--    Si quieres el azul más claro/oscuro, cambia solo AZUL_PASTEL.
+AZUL_PASTEL = Color3.fromRGB(160, 200, 250)          -- letras de toda la UI (azul pastel)
+AZUL_PASTEL_FONDO = Color3.fromRGB(45, 70, 120)      -- fondo de los botones flotantes
+AZUL_PASTEL_CLARO = Color3.fromRGB(230, 242, 255)    -- texto claro sobre el fondo azul pastel
+AZUL_PASTEL_BORDE = Color3.fromRGB(120, 165, 235)    -- borde del botón flotante inactivo
 local BotonesFlotantes = {}
 local FlotCount = 0
 
@@ -615,17 +614,17 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     if not puesto then pcall(function() gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end) end
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 54, 0, 54)
-    -- 🟢 Posición guardada del último uso (si existe)
+    -- 🔵 Posición guardada del último uso (si existe)
     local posGuardada = DatosFlot.Posiciones[id]
     if posGuardada and type(posGuardada) == "table" then
         btn.Position = UDim2.new(posGuardada.sx or 0, posGuardada.ox or 0, posGuardada.sy or 0, posGuardada.oy or 0)
     else
         btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
     end
-    btn.BackgroundColor3 = VERDE_TURQUESA_FONDO -- 🟢 verde turquesa (antes azul marino)
+    btn.BackgroundColor3 = AZUL_PASTEL_FONDO -- 🔵 azul pastel (antes verde turquesa)
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = VERDE_TURQUESA_CLARO -- texto claro para contraste con el turquesa
+    btn.TextColor3 = AZUL_PASTEL_CLARO -- texto claro para contraste con el azul pastel
     btn.TextSize = 13
     btn.BorderSizePixel = 0
     btn.Active = true
@@ -638,10 +637,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     stroke.Parent = btn
     local function Actualizar()
         local on = getEstado()
-        btn.BackgroundColor3 = VERDE_TURQUESA_FONDO -- 🟢 verde turquesa
-        btn.TextColor3 = on and colorOn or VERDE_TURQUESA_CLARO
+        btn.BackgroundColor3 = AZUL_PASTEL_FONDO -- 🔵 azul pastel
+        btn.TextColor3 = on and colorOn or AZUL_PASTEL_CLARO
         btn.Text = on and (texto.." ✓") or texto
-        stroke.Color = on and colorOn or VERDE_TURQUESA_BORDE -- borde turquesa suave
+        stroke.Color = on and colorOn or AZUL_PASTEL_BORDE -- borde azul pastel suave
     end
     Actualizar()
     btn.MouseButton1Click:Connect(function()
@@ -670,11 +669,11 @@ local function AlternarFlotante(id, estado)
         if f and f.Gui then f.Gui.Enabled = estado end
     end)
 end
-CrearFlotante("Invisible", "INV", VERDE_TURQUESA,
+CrearFlotante("Invisible", "INV", AZUL_PASTEL,
     function() return HidePosEnabled end, function(s) SetHidePos(s) end)
-CrearFlotante("TPWalk", "TPW", VERDE_TURQUESA,
+CrearFlotante("TPWalk", "TPW", AZUL_PASTEL,
     function() return TPWalkEnabled end, function(s) SetTPWalk(s) end)
-CrearFlotante("Ataque", "ATA", VERDE_TURQUESA,
+CrearFlotante("Ataque", "ATA", AZUL_PASTEL,
     function() return FlashAttackEnabled end, function(s) SetFlashAttack(s) end)
 task.spawn(function()
     while task.wait(1.5) do
@@ -968,7 +967,7 @@ _G.TargetModule = {
 }
 getgenv().TargetModule = _G.TargetModule
 
-local ColorAccent = Color3.fromRGB(70, 160, 255)
+local ColorAccent = Color3.fromRGB(135, 175, 240)
 local RefBordeCirculo, RefBordePerfil, RefTPBtn = nil, nil, nil
 local function AplicarColor(c)
     ColorAccent = c
@@ -980,13 +979,13 @@ local function AplicarColor(c)
 end
 
 local Window = WindUI:CreateWindow({
-    Title="Ani", Icon="skull-crossbones", Author="Takemichi", Folder="DENJI•ALEX",
+    Title="Nani 🌥", Icon="skull-crossbones", Author="Takemichi", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
     Background = "rbxassetid://93240205574863",
     BackgroundImageTransparency = 0.35,
-    HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
-    OpenButton={Title="Ani ", Icon="skull-crossbones", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
+    HideSearchBar = true, Accent=Color3.fromRGB(135,175,240),
+    OpenButton={Title="Nani 🌥 ", Icon="skull-crossbones", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
 })
 
 -- =========================================================
@@ -2117,9 +2116,9 @@ function U6mi.SetSlider(key, v)
 end
 end
 
--- Botones flotantes extra (verde turquesa) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
+-- Botones flotantes extra (azul pastel) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
 pcall(function()
-	CrearFlotante("AutoWalk", "CAM", VERDE_TURQUESA,
+	CrearFlotante("AutoWalk", "CAM", AZUL_PASTEL,
 		function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end)
 end)
 
@@ -2364,7 +2363,7 @@ pcall(function()
         if layout then layout.Padding=UDim.new(0,12); layout.Spacing=UDim.new(0,18) end
     end
 end)
-pcall(function() AplicarColor(Color3.fromRGB(70, 160, 255)) end)
+pcall(function() AplicarColor(Color3.fromRGB(135, 175, 240)) end)
 
 -- ===== Desactivar minimizado de los cuadros: siempre abiertos y sin flecha =====
 pcall(function()
@@ -2416,17 +2415,17 @@ end)
 pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
 
--- ===== PINTAR LAS LETRAS DE VERDE TURQUESA (TextColor3) =====
+-- ===== PINTAR LAS LETRAS DE AZUL PASTEL (TextColor3) =====
 -- FIX: antes la GUI se localizaba buscando un TextLabel con el texto "TOKI"
--- UNA SOLA VEZ al inicio. Como la ventana ahora se llama "Ani", esa búsqueda
+-- UNA SOLA VEZ al inicio. Como la ventana ahora se llama "Nani 🌥", esa búsqueda
 -- ya no encontraba nada y el pintado fallaba en silencio. Ahora:
 --   1) Se pinta por los ELEMENTOS registrados del Window (no depende del ScreenGui)
---   2) Se detecta la GUI por los textos reales ("Ani" o "TOKI", sin espacios)
+--   2) Se detecta la GUI por los textos reales ("Nani 🌥" o "TOKI", sin espacios)
 --   3) Ganchos para elementos nuevos + barrido periodico de seguridad cada 2s
---      (si el tema de WindUI repinta un texto, vuelve a turquesa)
+--      (si el tema de WindUI repinta un texto, vuelve a azul pastel)
 do
-    local function IniciarPintadoTurquesa()
-        local VerdeTurquesa = VERDE_TURQUESA -- 🟢 verde turquesa
+    local function IniciarPintadoAzul()
+        local AzulPastel = AZUL_PASTEL -- 🔵 azul pastel
 
     local function EsTexto(obj)
         return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox"))
@@ -2438,17 +2437,17 @@ do
 
     local function ForzarColor(inst)
         if not EsTexto(inst) then return end
-        if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
-        if not inst:GetAttribute("TokiTurquesa") then
-            inst:SetAttribute("TokiTurquesa", true)
+        if inst.TextColor3 ~= AzulPastel then inst.TextColor3 = AzulPastel end
+        if not inst:GetAttribute("TokiAzulPastel") then
+            inst:SetAttribute("TokiAzulPastel", true)
             -- Defensa: si el tema de WindUI repinta el texto, se vuelve a forzar
             inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
-                if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
+                if inst.TextColor3 ~= AzulPastel then inst.TextColor3 = AzulPastel end
             end)
             if inst:IsA("TextBox") then
-                if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
+                if inst.PlaceholderColor3 ~= AzulPastel then inst.PlaceholderColor3 = AzulPastel end
                 inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
-                    if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
+                    if inst.PlaceholderColor3 ~= AzulPastel then inst.PlaceholderColor3 = AzulPastel end
                 end)
             end
             -- Letras un poco mas gruesas (solo una vez por elemento)
@@ -2476,7 +2475,7 @@ do
                 for _, d in ipairs(sg:GetDescendants()) do
                     if EsTexto(d) then
                         local t = Trim(d.Text)
-                        if t == "TOKI" or t == "Ani" then
+                        if t == "TOKI" or t == "Ani" or t:find("Nani", 1, true) then
                             return sg
                         end
                     end
@@ -2563,12 +2562,12 @@ do
             end)
         end
     end)
-    end -- IniciarPintadoTurquesa
+    end -- IniciarPintadoAzul
 
-    IniciarPintadoTurquesa()
+    IniciarPintadoAzul()
 end
 
-WindUI:Notify({Title="Ani ✫", Content="v2.4 (ALAN PRO⚡)", Duration=4})
+WindUI:Notify({Title="Nani 🌥 ✫", Content="v2.4 (ALAN PRO⚡)", Duration=4})
 WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.." (@"..PlayerName..")", Duration=5})
 
 -- La config "Alex" usa el guardado nativo de WindUI (ConfigManager):
