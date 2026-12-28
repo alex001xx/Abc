@@ -1,75 +1,8 @@
-
-local WHITELIST = {
-    [8861143311]  = true,
-    [8936772939]  = true,
-    [9479410546]  = true,
-    [4897228527]  = true,
-    [10065287235] = true,
-    [10630048315] = true,
-    [11069933246] = true,
-    [8999281255]  = true,
-    [10315756872] = true,
-    [9135381142]  = true,
-    [6128253028]  = true,
-    [11936755102] = true,
-    [9464001277]  = true,
-}
-
-local function GateDenegar()
-    local GatePlayers = game:GetService("Players")
-    local GateStarterGui = game:GetService("StarterGui")
-    local GateLP = GatePlayers.LocalPlayer
-
-    -- 1) Notificacion nativa del cliente (se muestra 4 segundos)
-    pcall(function()
-        GateStarterGui:SetCore("SendNotification", {
-            Title = "TOKI",
-            Text = "Dejas de robar scripts",
-            Duration = 4,
-        })
-    end)
-    -- Respaldo visual: etiqueta propia por si el juego bloquea SendNotification
-    pcall(function()
-        local pg = GateLP and GateLP:WaitForChild("PlayerGui", 5)
-        if not pg then return end
-        local gui = Instance.new("ScreenGui")
-        gui.Name = "GateDenegado"
-        gui.ResetOnSpawn = false
-        gui.Parent = pg
-        local lbl = Instance.new("TextLabel")
-        lbl.Size = UDim2.new(0, 340, 0, 90)
-        lbl.Position = UDim2.new(0.5, -170, 0.22, 0)
-        lbl.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
-        lbl.BackgroundTransparency = 0.15
-        lbl.TextColor3 = Color3.fromRGB(255, 80, 80)
-        lbl.Font = Enum.Font.GothamBold
-        lbl.TextSize = 18
-        lbl.TextWrapped = true
-        lbl.Text = "Dejas de robar scripts\nSCRIPT PRIVADO POR TOKI"
-        Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 8)
-        task.delay(4.2, function() pcall(function() gui:Destroy() end) end)
-    end)
-
-    -- 2) Espera los 4 segundos de la notificacion y luego expulsa
-    task.wait(4)
-    pcall(function()
-        if GateLP then GateLP:Kick("SCRIPT PRIVADO POR TOKI") end
-    end)
-    -- Respaldo si el executor no soporta Kick en cliente: elimina el personaje
-    pcall(function()
-        local char = GateLP and GateLP.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if hum then hum.Health = 0 end
-    end)
-end
-
-do
-    local GateLP = game:GetService("Players").LocalPlayer
-    if (not GateLP) or (not WHITELIST[GateLP.UserId]) then
-        GateDenegar()
-        return
-    end
-end
+--[[
+    TOKI HUB — SIN VERIFICACIÓN DE ID
+    - Se eliminó el gate de WHITELIST: ahora cualquiera puede ejecutar el script.
+    - Letras de toda la UI y botones flotantes en VERDE TURQUESA.
+]]
 
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
@@ -635,8 +568,8 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 -- =================================================================
---  🔵 BOTONES FLOTANTES (azul marino) + POSICIÓN GUARDADA
---  - Fondo azul marino (antes amarillo clarito)
+--  🟢 BOTONES FLOTANTES (verde turquesa) + POSICIÓN GUARDADA
+--  - Fondo verde turquesa (antes azul marino)
 --  - La posición se guarda con writefile en "TokiFlotantes.json"
 --  - Al re-ejecutar el script, los botones vuelven al último lugar
 --  - El toggle "Fijar Botones" (pestaña Creditos) los ancla o los libera
@@ -644,12 +577,12 @@ end)
 --  GLOBALES a propósito (el script ya está cerca del límite de 200
 --  variables locales que impone el compilador de Lua).
 -- =================================================================
--- 🎨 Paleta AZUL MARINO (globales a propósito, misma razón que DatosFlot).
---    Si quieres el azul marino más oscuro/puro, cambia solo AZUL_MARINO.
-AZUL_MARINO = Color3.fromRGB(30, 58, 138)         -- letras de toda la UI (navy legible en tema oscuro)
-AZUL_MARINO_FONDO = Color3.fromRGB(20, 40, 110)   -- fondo de los botones flotantes
-AZUL_MARINO_CLARO = Color3.fromRGB(225, 235, 255) -- texto claro sobre el fondo azul
-AZUL_MARINO_BORDE = Color3.fromRGB(95, 130, 220)  -- borde del botón flotante inactivo
+-- 🎨 Paleta VERDE TURQUESA (globales a propósito, misma razón que DatosFlot).
+--    Si quieres el turquesa más claro/oscuro, cambia solo VERDE_TURQUESA.
+VERDE_TURQUESA = Color3.fromRGB(0, 235, 190)         -- letras de toda la UI (verde turquesa)
+VERDE_TURQUESA_FONDO = Color3.fromRGB(0, 100, 80)    -- fondo de los botones flotantes
+VERDE_TURQUESA_CLARO = Color3.fromRGB(215, 255, 243) -- texto claro sobre el fondo turquesa
+VERDE_TURQUESA_BORDE = Color3.fromRGB(0, 200, 160)   -- borde del botón flotante inactivo
 local BotonesFlotantes = {}
 local FlotCount = 0
 
@@ -687,17 +620,17 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     if not puesto then pcall(function() gui.Parent = LocalPlayer:WaitForChild("PlayerGui") end) end
     local btn = Instance.new("TextButton")
     btn.Size = UDim2.new(0, 54, 0, 54)
-    -- 🔵 Posición guardada del último uso (si existe)
+    -- 🟢 Posición guardada del último uso (si existe)
     local posGuardada = DatosFlot.Posiciones[id]
     if posGuardada and type(posGuardada) == "table" then
         btn.Position = UDim2.new(posGuardada.sx or 0, posGuardada.ox or 0, posGuardada.sy or 0, posGuardada.oy or 0)
     else
         btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
     end
-    btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino (antes amarillo clarito)
+    btn.BackgroundColor3 = VERDE_TURQUESA_FONDO -- 🟢 verde turquesa (antes azul marino)
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = AZUL_MARINO_CLARO -- texto claro para contraste con el azul marino
+    btn.TextColor3 = VERDE_TURQUESA_CLARO -- texto claro para contraste con el turquesa
     btn.TextSize = 13
     btn.BorderSizePixel = 0
     btn.Active = true
@@ -710,10 +643,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     stroke.Parent = btn
     local function Actualizar()
         local on = getEstado()
-        btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino
-        btn.TextColor3 = on and colorOn or AZUL_MARINO_CLARO
+        btn.BackgroundColor3 = VERDE_TURQUESA_FONDO -- 🟢 verde turquesa
+        btn.TextColor3 = on and colorOn or VERDE_TURQUESA_CLARO
         btn.Text = on and (texto.." ✓") or texto
-        stroke.Color = on and colorOn or AZUL_MARINO_BORDE -- borde azul suave
+        stroke.Color = on and colorOn or VERDE_TURQUESA_BORDE -- borde turquesa suave
     end
     Actualizar()
     btn.MouseButton1Click:Connect(function()
@@ -742,11 +675,11 @@ local function AlternarFlotante(id, estado)
         if f and f.Gui then f.Gui.Enabled = estado end
     end)
 end
-CrearFlotante("Invisible", "INV", Color3.fromRGB(140, 90, 240),
+CrearFlotante("Invisible", "INV", VERDE_TURQUESA,
     function() return HidePosEnabled end, function(s) SetHidePos(s) end)
-CrearFlotante("TPWalk", "TPW", Color3.fromRGB(60, 190, 100),
+CrearFlotante("TPWalk", "TPW", VERDE_TURQUESA,
     function() return TPWalkEnabled end, function(s) SetTPWalk(s) end)
-CrearFlotante("Ataque", "ATA", Color3.fromRGB(230, 80, 80),
+CrearFlotante("Ataque", "ATA", VERDE_TURQUESA,
     function() return FlashAttackEnabled end, function(s) SetFlashAttack(s) end)
 task.spawn(function()
     while task.wait(1.5) do
@@ -1051,19 +984,11 @@ local function AplicarColor(c)
     pcall(function() if Window and Window.SetThemeColor then Window:SetThemeColor(c) end end)
 end
 
--- =========================================================
---  🛡 SEGUNDA VERIFICACIÓN (refuerzo) antes de crear la UI.
--- =========================================================
-if not WHITELIST[LocalPlayer.UserId] then
-    GateDenegar()
-    return
-end
-
 local Window = WindUI:CreateWindow({
-    Title="TOKI", Icon="sword", Author="Ani ✰", Folder="DENJI•ALEX",
+    Title="TOKI", Icon="skull-crossbones", Author="Takemichi", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
-    Background = "rbxassetid://90366846639456",
+    Background = "rbxassetid://93240205574863",
     BackgroundImageTransparency = 0.35,
     HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
     OpenButton={Title="Ani ✫", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
@@ -1282,7 +1207,7 @@ end})
 ScrRow1:Space({Size=8})
 ScrRow1:Button({Title="Bring", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
     pcall(function()
-        loadstring(game:HttpGet("https://raw.githubusercontent.com/alex001xx/Loop/refs/heads/main/Toki"))()
+        loadstring(game:HttpGet("https://pastebin.com/raw/ynEQKneV"))()
         WindUI:Notify({Title="Bring", Content="Script ejecutado", Duration=3})
     end)
 end})
@@ -1393,7 +1318,7 @@ TargetTab:Section({Title="Toggles de Objetivo (2 por linea)", TextSize=18}); Tar
 -- WindUI no los guarda en la config; al reconectar empiezan apagados.
 local TargetTog = TargetTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
 local TT1 = TargetTog:Group({})
-TT1:Toggle({Title="Lanzar (Fling)", Def=false, Callback=function(s) TargetToggle("Fling", s) end})
+TT1:Toggle({Title="Lanzar", Def=false, Callback=function(s) TargetToggle("Fling", s) end})
 TT1:Space({Size=8})
 TT1:Toggle({Title="Ver (Camara)", Def=false, Callback=function(s) TargetToggle("View", s) end})
 TargetTog:Space({Size=6})
@@ -2197,9 +2122,9 @@ function U6mi.SetSlider(key, v)
 end
 end
 
--- Botones flotantes extra (azul marino) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
+-- Botones flotantes extra (verde turquesa) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
 pcall(function()
-	CrearFlotante("AutoWalk", "CAM", Color3.fromRGB(60, 190, 100),
+	CrearFlotante("AutoWalk", "CAM", VERDE_TURQUESA,
 		function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end)
 end)
 
@@ -2209,11 +2134,11 @@ EscudosTab:Section({Title="Proteccion", TextSize=20}); EscudosTab:Space({Size=6}
 local EscudoSec = EscudosTab:Section({Title="Escudos", Box=true, BoxBorder=true, Opened=true})
 
 local ERow0 = EscudoSec:Group({})
-ERow0:Toggle({Flag="tog_24", Title="Anti-AFK (Real)", Def=false, Callback=SetAntiAFK})
+ERow0:Toggle({Flag="tog_24", Title="Anti-AFK", Def=false, Callback=SetAntiAFK})
 EscudoSec:Space({Size=6})
 
 local ERow0b = EscudoSec:Group({})
-ERow0b:Toggle({Flag="tog_43", Title="Protector Sentado", Def=false, Callback=SetProtector})
+ERow0b:Toggle({Flag="tog_43", Title="Anti-Bug", Def=false, Callback=SetProtector})
 EscudoSec:Space({Size=6})
 
 local ERow1 = EscudoSec:Group({})
@@ -2221,7 +2146,7 @@ ERow1:Toggle({Flag="tog_44", Title="Anti-Fling Master", Def=true, Callback=funct
 EscudoSec:Space({Size=6})
 
 local ERow1b = EscudoSec:Group({})
-ERow1b:Toggle({Flag="tog_45", Title="Anti-Abrazo / Anti-Agarre", Def=true, Callback=function(s) U6mi.SetToggle("AntiHug", s) end})
+ERow1b:Toggle({Flag="tog_45", Title="Anti-Abrazo", Def=true, Callback=function(s) U6mi.SetToggle("AntiHug", s) end})
 EscudoSec:Space({Size=6})
 
 local ERow2 = EscudoSec:Group({})
@@ -2496,17 +2421,17 @@ end)
 pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
 
--- ===== PINTAR LAS LETRAS DE AZUL MARINO (TextColor3) =====
+-- ===== PINTAR LAS LETRAS DE VERDE TURQUESA (TextColor3) =====
 pcall(function()
-    local AzulMarino = AZUL_MARINO -- 🔵 azul marino (antes amarillo)
+    local VerdeTurquesa = VERDE_TURQUESA -- 🟢 verde turquesa (antes azul marino)
     local function EsTexto(obj)
         return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox"))
     end
     local function ForzarColor(inst)
         if not EsTexto(inst) then return end
-        if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+        if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
         inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
-            if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+            if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
         end)
         -- Letras un poco mas gruesas
         pcall(function()
@@ -2516,9 +2441,9 @@ pcall(function()
             end
         end)
         if inst:IsA("TextBox") then
-            if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
+            if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
             inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
-                if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
+                if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
             end)
         end
     end
