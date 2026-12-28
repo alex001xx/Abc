@@ -118,7 +118,7 @@ local OriginalQuality = Enum.SavedQualitySetting.Automatic
 pcall(function() OriginalQuality = GameSettings.SavedQualityLevel end)
 
 local FlashAttackEnabled = false
-local FlashMultiplier = 5
+local FlashMultiplier = 7 -- por defecto 7 (slider 1-20 en la pestaña Combate)
 local FlashConn = nil
 
 local SitProtectorEnabled = false
@@ -1240,6 +1240,8 @@ local FlashRow = MainTab:Group({})
 FlashRow:Toggle({Flag="tog_1", Title="Golpe", Def=false, Callback=SetFlashAttack})
 FlashRow:Space({Size=8})
 FlashRow:Toggle({Flag="tog_f1", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("Ataque", s) end})
+FlashRow:Space({Size=8})
+FlashRow:Slider({Flag="sli_1", Title="Multiplicador de Golpe", Step=1, Value={Min=1,Max=20,Default=7}, Callback=function(v) FlashMultiplier = v end})
 MainTab:Space({Size=8})
 -- (botón "Teleport a Ti" eliminado a petición del usuario)
 local MainRowTPW = MainTab:Group({})
@@ -2589,4 +2591,3 @@ end)
 
 WindUI:Notify({Title="Toki 🇯🇵", Content="v2.4 (ALAN PRO⚡)", Duration=4})
 WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.." (@"..PlayerName..")", Duration=5})
-
