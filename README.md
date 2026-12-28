@@ -2,7 +2,14 @@
 --  Nani 🌥 v2.4 — EDICIÓN AZUL CLARO
 --  Cambios: letras de la UI y botones flotantes en azul claro
 -- =========================================================
-local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+-- Carga segura de la libreria WindUI (no crashea si falla HttpGet / loadstring)
+local okCarga, WindUI = pcall(function()
+    return loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
+end)
+if not okCarga or type(WindUI) ~= "table" or not WindUI.Notify then
+    print("[Nani] Error: no se pudo cargar WindUI (revisa tu executor o la conexion)")
+    return
+end
 
 -- =========================================================
 --  SUPRESION DE NOTIFICACIONES (whitelist)
@@ -48,6 +55,18 @@ local OriginalLight = {ClockTime=Lighting.ClockTime, Brightness=Lighting.Brightn
 local GameSettings = UserSettings().GameSettings
 local OriginalQuality = Enum.SavedQualitySetting.Automatic
 pcall(function() OriginalQuality = GameSettings.SavedQualityLevel end)
+
+-- Guardas de compatibilidad para ejecutores sin funciones exclusivas
+local function SetGlobal(k, v)
+    if type(getgenv) == "function" then pcall(function() getgenv()[k] = v end) end
+end
+local function GetGlobal(k, default)
+    if type(getgenv) == "function" then
+        local ok, val = pcall(function() return getgenv()[k] end)
+        if ok then return val end
+    end
+    return default
+end
 
 local FlashAttackEnabled = false
 local FlashMultiplier = 5
@@ -156,15 +175,15 @@ local function SetInfJump(state)
         end) end
     else if InfJumpConn then InfJumpConn:Disconnect(); InfJumpConn=nil end end
 end
-getgenv().TPWalkEnabled = false
-getgenv().TPWalkSpeed = TPWalkSpeed
+SetGlobal("TPWalkEnabled", false)
+SetGlobal("TPWalkSpeed", TPWalkSpeed)
 local function SetTPWalk(s)
     TPWalkEnabled = s
-    getgenv().TPWalkEnabled = s
+    SetGlobal("TPWalkEnabled", s)
     if s then
         if not TPWalkConn then
             TPWalkConn = RunService.RenderStepped:Connect(function()
-                if not getgenv().TPWalkEnabled then return end
+                if not GetGlobal("TPWalkEnabled", true) then return end
                 local character = LocalPlayer.Character
                 if not character then return end
                 local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -187,7 +206,7 @@ local function SetTPWalk(s)
                     humanoid.AutoRotate = true
                 end
                 if humanoid.MoveDirection.Magnitude > 0.1 then
-                    local speedMultiplier = getgenv().TPWalkSpeed * 55
+                    local speedMultiplier = GetGlobal("TPWalkSpeed", TPWalkSpeed) * 55
                     hrp.AssemblyLinearVelocity = Vector3.new(
                         humanoid.MoveDirection.X * speedMultiplier,
                         hrp.AssemblyLinearVelocity.Y,
@@ -970,7 +989,7 @@ _G.TargetModule = {
     GetTarget = function() return TargetCurrent() end,
     Whitelist = TargetWhitelist,
 }
-getgenv().TargetModule = _G.TargetModule
+SetGlobal("TargetModule", _G.TargetModule)
 
 local ColorAccent = Color3.fromRGB(70, 160, 255)
 local RefBordeCirculo, RefBordePerfil, RefTPBtn = nil, nil, nil
@@ -984,10 +1003,12 @@ local function AplicarColor(c)
 end
 
 -- =========================================================
---  🛡 SEGUNDA VERIFICACIÓN (refuerzo) antes de crear la UI.
+--  🛡 VERIFICACIÓN antes de crear la UI.
+--  Si tu loader define WHITELIST (tabla) y GateDenegar, se respeta.
+--  Si no existen (ejecucion directa) el script continúa sin crashear.
 -- =========================================================
-if not WHITELIST[LocalPlayer.UserId] then
-    GateDenegar()
+if type(WHITELIST) == "table" and not WHITELIST[LocalPlayer.UserId] then
+    if type(GateDenegar) == "function" then pcall(GateDenegar) end
     return
 end
 
@@ -1180,7 +1201,7 @@ MainRowTPW:Toggle({Flag="tog_2", Title="TPWalk", Def=false, Callback=SetTPWalk})
 MainRowTPW:Space({Size=8})
 MainRowTPW:Toggle({Flag="tog_f2", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("TPWalk", s) end})
 MainTab:Space({Size=8})
-MainTab:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
+MainTab:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; SetGlobal("TPWalkSpeed", v) end})
 MainTab:Space({Size=8})
 -- ⚡ PISAR AUTOMÁTICO — Toggle nativo de WindUI ()
 MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar", Def=false, Callback=alternarSpam})
@@ -2233,9 +2254,15 @@ Uti:Button({Title="Recargar Listas de Jugadores", Icon="refresh-cw", Justify="Ce
 end})
 Uti:Space({Size=8})
 local UB1=Uti:Group({})
-UB1:Button({Title="Copiar Link del Juego", Icon="link", Justify="Center", Callback=function() setclipboard("https://www.roblox.com/games/"..tostring(game.PlaceId)); WindUI:Notify({Title="Copiado", Content="Link copiado", Duration=2}) end})
+UB1:Button({Title="Copiar Link del Juego", Icon="link", Justify="Center", Callback=function()
+    pcall(function() if type(setclipboard)=="function" then setclipboard("https://www.roblox.com/games/"..tostring(game.PlaceId)) end end)
+    WindUI:Notify({Title="Copiado", Content="Link copiado", Duration=2})
+end})
 UB1:Space({Size=8})
-UB1:Button({Title="Copiar Link del Servidor", Icon="link-2", Justify="Center", Callback=function() setclipboard("roblox://placeId="..tostring(game.PlaceId).."&jobId="..tostring(game.JobId)); WindUI:Notify({Title="Copiado", Content="Link copiado", Duration=2}) end})
+UB1:Button({Title="Copiar Link del Servidor", Icon="link-2", Justify="Center", Callback=function()
+    pcall(function() if type(setclipboard)=="function" then setclipboard("roblox://placeId="..tostring(game.PlaceId).."&jobId="..tostring(game.JobId)) end end)
+    WindUI:Notify({Title="Copiado", Content="Link copiado", Duration=2})
+end})
 Uti:Space({Size=8})
 CoordsParagraph = Uti:Paragraph({Title="Coordenadas Actuales", Desc="X: 0  Y: 0  Z: 0", Image="map", ImageSize=14})
 H:Space({Size=10})
