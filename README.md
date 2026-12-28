@@ -1,4 +1,75 @@
--- Nani 🌥 — letras y botones flotantes en azul pastel (fix del pintado)
+local WHITELIST = {
+    [8861143311]  = true,
+    [8936772939]  = true,
+    [9479410546]  = true,
+    [4897228527]  = true,
+    [10065287235] = true,
+    [10630048315] = true,
+    [11069933246] = true,
+    [8999281255]  = true,
+    [10315756872] = true,
+    [9135381142]  = true,
+    [6128253028]  = true,
+    [11936755102] = true,
+    [9464001277]  = true,
+}
+
+local function GateDenegar()
+    local GatePlayers = game:GetService("Players")
+    local GateStarterGui = game:GetService("StarterGui")
+    local GateLP = GatePlayers.LocalPlayer
+
+    -- 1) Notificacion nativa del cliente (se muestra 4 segundos)
+    pcall(function()
+        GateStarterGui:SetCore("SendNotification", {
+            Title = "TOKI",
+            Text = "Dejas de robar scripts",
+            Duration = 4,
+        })
+    end)
+    -- Respaldo visual: etiqueta propia por si el juego bloquea SendNotification
+    pcall(function()
+        local pg = GateLP and GateLP:WaitForChild("PlayerGui", 5)
+        if not pg then return end
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "GateDenegado"
+        gui.ResetOnSpawn = false
+        gui.Parent = pg
+        local lbl = Instance.new("TextLabel")
+        lbl.Size = UDim2.new(0, 340, 0, 90)
+        lbl.Position = UDim2.new(0.5, -170, 0.22, 0)
+        lbl.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+        lbl.BackgroundTransparency = 0.15
+        lbl.TextColor3 = Color3.fromRGB(255, 80, 80)
+        lbl.Font = Enum.Font.GothamBold
+        lbl.TextSize = 18
+        lbl.TextWrapped = true
+        lbl.Text = "Dejas de robar scripts\nSCRIPT PRIVADO POR TOKI"
+        Instance.new("UICorner", lbl).CornerRadius = UDim.new(0, 8)
+        task.delay(4.2, function() pcall(function() gui:Destroy() end) end)
+    end)
+
+    -- 2) Espera los 4 segundos de la notificacion y luego expulsa
+    task.wait(4)
+    pcall(function()
+        if GateLP then GateLP:Kick("SCRIPT PRIVADO POR TOKI") end
+    end)
+    -- Respaldo si el executor no soporta Kick en cliente: elimina el personaje
+    pcall(function()
+        local char = GateLP and GateLP.Character
+        local hum = char and char:FindFirstChildOfClass("Humanoid")
+        if hum then hum.Health = 0 end
+    end)
+end
+
+do
+    local GateLP = game:GetService("Players").LocalPlayer
+    if (not GateLP) or (not WHITELIST[GateLP.UserId]) then
+        GateDenegar()
+        return
+    end
+end
+
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
 -- =========================================================
@@ -33,7 +104,7 @@ GodModeEnabled, ClickTPEnabled, AutoJumpEnabled, WalkOnWaterEnabled = false, fal
 FollowPlayerEnabled, SpinBotEnabled, FreezePositionEnabled, InstantRespawnEnabled = false, false, false, false
 FallSpeedCap, SavedPosition, CoordsText, ClickTPConn, SpinConn = 200, nil, "", nil, nil
 AutoWalkEnabled, AutoWalkConn = false, nil
-TPWalkEnabled, TPWalkSpeed, TPWalkConn = false, 0.5, nil
+TPWalkEnabled, TPWalkSpeed, TPWalkConn = false, 0.30, nil
 InvisibleEnabled = false
 HidePosEnabled, HidePosConn, HideParts = false, nil, {}
 AutoClickerEnabled, AutoClickerCPS = false, 10
@@ -153,8 +224,6 @@ local function SetInfJump(state)
         end) end
     else if InfJumpConn then InfJumpConn:Disconnect(); InfJumpConn=nil end end
 end
-
--- TPWALK NUEVO (Anti-Rubberband + Shift Lock + Joystick OK) — CÓDIGO ORIGINAL EXACTO
 getgenv().TPWalkEnabled = false
 getgenv().TPWalkSpeed = TPWalkSpeed
 local function SetTPWalk(s)
@@ -164,27 +233,19 @@ local function SetTPWalk(s)
         if not TPWalkConn then
             TPWalkConn = RunService.RenderStepped:Connect(function()
                 if not getgenv().TPWalkEnabled then return end
-
                 local character = LocalPlayer.Character
                 if not character then return end
-
                 local humanoid = character:FindFirstChildOfClass("Humanoid")
                 local hrp = character:FindFirstChild("HumanoidRootPart")
                 local camera = workspace.CurrentCamera
-
                 if not humanoid or not hrp or not camera then return end
-
-                -- Anti-Rubberband
                 humanoid.Sit = true
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
                 humanoid:SetStateEnabled(Enum.HumanoidStateType.PlatformStanding, false)
                 humanoid.PlatformStand = false
-
-                -- Detectar Shift Lock
                 local shiftLockActivo = (UserInputService.MouseBehavior == Enum.MouseBehavior.LockCenter)
-
                 if shiftLockActivo then
                     humanoid.AutoRotate = false
                     local camLook = camera.CFrame.LookVector
@@ -193,7 +254,6 @@ local function SetTPWalk(s)
                 else
                     humanoid.AutoRotate = true
                 end
-
                 if humanoid.MoveDirection.Magnitude > 0.1 then
                     local speedMultiplier = getgenv().TPWalkSpeed * 55
                     hrp.AssemblyLinearVelocity = Vector3.new(
@@ -574,8 +634,8 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 -- =================================================================
---  🔵 BOTONES FLOTANTES (azul pastel) + POSICIÓN GUARDADA
---  - Fondo azul pastel (antes verde turquesa)
+--  🔵 BOTONES FLOTANTES (azul marino) + POSICIÓN GUARDADA
+--  - Fondo azul marino (antes amarillo clarito)
 --  - La posición se guarda con writefile en "TokiFlotantes.json"
 --  - Al re-ejecutar el script, los botones vuelven al último lugar
 --  - El toggle "Fijar Botones" (pestaña Creditos) los ancla o los libera
@@ -583,12 +643,12 @@ end)
 --  GLOBALES a propósito (el script ya está cerca del límite de 200
 --  variables locales que impone el compilador de Lua).
 -- =================================================================
--- 🎨 Paleta AZUL PASTEL (globales a propósito, misma razón que DatosFlot).
---    Si quieres el azul más claro/oscuro, cambia solo AZUL_PASTEL.
-AZUL_PASTEL = Color3.fromRGB(140, 190, 255)          -- letras de toda la UI (azul pastel)
-AZUL_PASTEL_FONDO = Color3.fromRGB(55, 95, 160)      -- fondo de los botones flotantes
-AZUL_PASTEL_CLARO = Color3.fromRGB(220, 235, 255)    -- texto claro sobre el fondo azul pastel
-AZUL_PASTEL_BORDE = Color3.fromRGB(120, 170, 240)    -- borde del botón flotante inactivo
+-- 🎨 Paleta AZUL MARINO (globales a propósito, misma razón que DatosFlot).
+--    Si quieres el azul marino más oscuro/puro, cambia solo AZUL_MARINO.
+AZUL_MARINO = Color3.fromRGB(30, 58, 138)         -- letras de toda la UI (navy legible en tema oscuro)
+AZUL_MARINO_FONDO = Color3.fromRGB(20, 40, 110)   -- fondo de los botones flotantes
+AZUL_MARINO_CLARO = Color3.fromRGB(225, 235, 255) -- texto claro sobre el fondo azul
+AZUL_MARINO_BORDE = Color3.fromRGB(95, 130, 220)  -- borde del botón flotante inactivo
 local BotonesFlotantes = {}
 local FlotCount = 0
 
@@ -633,10 +693,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     else
         btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
     end
-    btn.BackgroundColor3 = AZUL_PASTEL_FONDO -- 🔵 azul pastel
+    btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino (antes amarillo clarito)
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = AZUL_PASTEL_CLARO -- texto claro para contraste con el azul pastel
+    btn.TextColor3 = AZUL_MARINO_CLARO -- texto claro para contraste con el azul marino
     btn.TextSize = 13
     btn.BorderSizePixel = 0
     btn.Active = true
@@ -649,10 +709,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     stroke.Parent = btn
     local function Actualizar()
         local on = getEstado()
-        btn.BackgroundColor3 = AZUL_PASTEL_FONDO -- 🔵 azul pastel
-        btn.TextColor3 = on and colorOn or AZUL_PASTEL_CLARO
+        btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino
+        btn.TextColor3 = on and colorOn or AZUL_MARINO_CLARO
         btn.Text = on and (texto.." ✓") or texto
-        stroke.Color = on and colorOn or AZUL_PASTEL_BORDE -- borde azul pastel suave
+        stroke.Color = on and colorOn or AZUL_MARINO_BORDE -- borde azul suave
     end
     Actualizar()
     btn.MouseButton1Click:Connect(function()
@@ -681,11 +741,11 @@ local function AlternarFlotante(id, estado)
         if f and f.Gui then f.Gui.Enabled = estado end
     end)
 end
-CrearFlotante("Invisible", "INV", AZUL_PASTEL,
+CrearFlotante("Invisible", "INV", Color3.fromRGB(140, 90, 240),
     function() return HidePosEnabled end, function(s) SetHidePos(s) end)
-CrearFlotante("TPWalk", "TPW", AZUL_PASTEL,
+CrearFlotante("TPWalk", "TPW", Color3.fromRGB(60, 190, 100),
     function() return TPWalkEnabled end, function(s) SetTPWalk(s) end)
-CrearFlotante("Ataque", "ATA", AZUL_PASTEL,
+CrearFlotante("Ataque", "ATA", Color3.fromRGB(230, 80, 80),
     function() return FlashAttackEnabled end, function(s) SetFlashAttack(s) end)
 task.spawn(function()
     while task.wait(1.5) do
@@ -990,14 +1050,22 @@ local function AplicarColor(c)
     pcall(function() if Window and Window.SetThemeColor then Window:SetThemeColor(c) end end)
 end
 
+-- =========================================================
+--  🛡 SEGUNDA VERIFICACIÓN (refuerzo) antes de crear la UI.
+-- =========================================================
+if not WHITELIST[LocalPlayer.UserId] then
+    GateDenegar()
+    return
+end
+
 local Window = WindUI:CreateWindow({
-    Title="Nani 🌥", Icon="skull-crossbones", Author="Takemichi", Folder="DENJI•ALEX",
+    Title="TOKI", Icon="sword", Author="Ani ✰", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
     Background = "rbxassetid://93240205574863",
     BackgroundImageTransparency = 0.35,
     HideSearchBar = true, Accent=Color3.fromRGB(70,160,255),
-    OpenButton={Title="Nani 🌥", Icon="skull-crossbones", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
+    OpenButton={Title="Ani ✫", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=Color3.fromRGB(255,255,255), Scale=1},
 })
 
 -- =========================================================
@@ -1179,6 +1247,8 @@ MainRowTPW:Toggle({Flag="tog_2", Title="TPWalk", Def=false, Callback=SetTPWalk})
 MainRowTPW:Space({Size=8})
 MainRowTPW:Toggle({Flag="tog_f2", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("TPWalk", s) end})
 MainTab:Space({Size=8})
+MainTab:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
+MainTab:Space({Size=8})
 -- ⚡ PISAR AUTOMÁTICO — Toggle nativo de WindUI ()
 MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar", Def=false, Callback=alternarSpam})
 MainTab:Space({Size=8})
@@ -1211,7 +1281,7 @@ end})
 ScrRow1:Space({Size=8})
 ScrRow1:Button({Title="Bring", Desc="Ejecutar con un click", Icon="play", Justify="Center", Callback=function()
     pcall(function()
-        loadstring(game:HttpGet("https://pastebin.com/raw/ynEQKneV"))()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/alex001xx/Loop/refs/heads/main/Toki"))()
         WindUI:Notify({Title="Bring", Content="Script ejecutado", Duration=3})
     end)
 end})
@@ -1322,7 +1392,7 @@ TargetTab:Section({Title="Toggles de Objetivo (2 por linea)", TextSize=18}); Tar
 -- WindUI no los guarda en la config; al reconectar empiezan apagados.
 local TargetTog = TargetTab:Section({Title="", Box=true, BoxBorder=true, Opened=true})
 local TT1 = TargetTog:Group({})
-TT1:Toggle({Title="Lanzar", Def=false, Callback=function(s) TargetToggle("Fling", s) end})
+TT1:Toggle({Title="Lanzar (Fling)", Def=false, Callback=function(s) TargetToggle("Fling", s) end})
 TT1:Space({Size=8})
 TT1:Toggle({Title="Ver (Camara)", Def=false, Callback=function(s) TargetToggle("View", s) end})
 TargetTog:Space({Size=6})
@@ -2126,9 +2196,9 @@ function U6mi.SetSlider(key, v)
 end
 end
 
--- Botones flotantes extra (azul pastel) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
+-- Botones flotantes extra (azul marino) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
 pcall(function()
-	CrearFlotante("AutoWalk", "CAM", AZUL_PASTEL,
+	CrearFlotante("AutoWalk", "CAM", Color3.fromRGB(60, 190, 100),
 		function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end)
 end)
 
@@ -2138,11 +2208,11 @@ EscudosTab:Section({Title="Proteccion", TextSize=20}); EscudosTab:Space({Size=6}
 local EscudoSec = EscudosTab:Section({Title="Escudos", Box=true, BoxBorder=true, Opened=true})
 
 local ERow0 = EscudoSec:Group({})
-ERow0:Toggle({Flag="tog_24", Title="Anti-AFK", Def=false, Callback=SetAntiAFK})
+ERow0:Toggle({Flag="tog_24", Title="Anti-AFK (Real)", Def=false, Callback=SetAntiAFK})
 EscudoSec:Space({Size=6})
 
 local ERow0b = EscudoSec:Group({})
-ERow0b:Toggle({Flag="tog_43", Title="Anti-Bug", Def=false, Callback=SetProtector})
+ERow0b:Toggle({Flag="tog_43", Title="Protector Sentado", Def=false, Callback=SetProtector})
 EscudoSec:Space({Size=6})
 
 local ERow1 = EscudoSec:Group({})
@@ -2150,7 +2220,7 @@ ERow1:Toggle({Flag="tog_44", Title="Anti-Fling Master", Def=true, Callback=funct
 EscudoSec:Space({Size=6})
 
 local ERow1b = EscudoSec:Group({})
-ERow1b:Toggle({Flag="tog_45", Title="Anti-Abrazo", Def=true, Callback=function(s) U6mi.SetToggle("AntiHug", s) end})
+ERow1b:Toggle({Flag="tog_45", Title="Anti-Abrazo / Anti-Agarre", Def=true, Callback=function(s) U6mi.SetToggle("AntiHug", s) end})
 EscudoSec:Space({Size=6})
 
 local ERow2 = EscudoSec:Group({})
@@ -2425,159 +2495,99 @@ end)
 pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
 
--- ===== PINTAR LAS LETRAS DE AZUL PASTEL (TextColor3) =====
--- FIX: antes la GUI se localizaba buscando un TextLabel con el texto "TOKI"
--- UNA SOLA VEZ al inicio. Como la ventana ahora se llama "Nani 🌥", esa búsqueda
--- ya no encontraba nada y el pintado fallaba en silencio. Ahora:
---   1) Se pinta por los ELEMENTOS registrados del Window (no depende del ScreenGui)
---   2) Se detecta la GUI por los textos reales ("Nani 🌥" o "TOKI", sin espacios)
---   3) Ganchos para elementos nuevos + barrido periodico de seguridad cada 2s
---      (si el tema de WindUI repinta un texto, vuelve a azul pastel)
-do
-    local function IniciarPintadoAzul()
-        local AzulPastel = AZUL_PASTEL -- 🔵 azul pastel
-
+-- ===== PINTAR LAS LETRAS DE AZUL MARINO (TextColor3) =====
+pcall(function()
+    local AzulMarino = AZUL_MARINO -- 🔵 azul marino (antes amarillo)
     local function EsTexto(obj)
         return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox"))
     end
-
-    local function Trim(s)
-        return (tostring(s):gsub("^%s+", ""):gsub("%s+$", ""))
-    end
-
     local function ForzarColor(inst)
         if not EsTexto(inst) then return end
-        if inst.TextColor3 ~= AzulPastel then inst.TextColor3 = AzulPastel end
-        if not inst:GetAttribute("NaniAzul") then
-            inst:SetAttribute("NaniAzul", true)
-            -- Defensa: si el tema de WindUI repinta el texto, se vuelve a forzar
-            inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
-                if inst.TextColor3 ~= AzulPastel then inst.TextColor3 = AzulPastel end
-            end)
-            if inst:IsA("TextBox") then
-                if inst.PlaceholderColor3 ~= AzulPastel then inst.PlaceholderColor3 = AzulPastel end
-                inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
-                    if inst.PlaceholderColor3 ~= AzulPastel then inst.PlaceholderColor3 = AzulPastel end
-                end)
+        if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+        inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
+            if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+        end)
+        -- Letras un poco mas gruesas
+        pcall(function()
+            local ff = inst.FontFace
+            if ff then
+                inst.FontFace = Font.new(ff.Family, Enum.FontWeight.Bold, ff.Style)
             end
-            -- Letras un poco mas gruesas (solo una vez por elemento)
-            pcall(function()
-                local ff = inst.FontFace
-                if ff then
-                    inst.FontFace = Font.new(ff.Family, Enum.FontWeight.Bold, ff.Style)
-                end
+        end)
+        if inst:IsA("TextBox") then
+            if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
+            inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
+                if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
             end)
         end
     end
-
     local function Recorrer(root)
         if not root then return end
         ForzarColor(root)
         for _, d in ipairs(root:GetDescendants()) do ForzarColor(d) end
     end
 
-    local RaizWind, RaizOpen = nil, nil
+    local WindGui = nil
+    pcall(function() WindGui = Window.SideBar:FindFirstAncestorWhichIsA("ScreenGui") end)
+    if not WindGui then
+        pcall(function()
+            local cont = Window.SideBar
+            while cont and not cont:IsA("ScreenGui") do cont = cont.Parent end
+            WindGui = cont
+        end)
+    end
 
-    local function BuscarEn(contenedor)
-        if not contenedor then return nil end
-        for _, sg in ipairs(contenedor:GetChildren()) do
-            if sg:IsA("ScreenGui") then
-                for _, d in ipairs(sg:GetDescendants()) do
-                    if EsTexto(d) then
-                        local t = Trim(d.Text)
-                        if t == "Nani 🌥" or t == "TOKI" or t == "Ani" then
-                            return sg
+    if not WindGui then
+        local function buscarEn(contenedor)
+            if not contenedor then return nil end
+            for _, sg in ipairs(contenedor:GetChildren()) do
+                if sg:IsA("ScreenGui") then
+                    for _, d in ipairs(sg:GetDescendants()) do
+                        if d:IsA("TextLabel") and d.Text == "TOKI" then return sg end
+                    end
+                end
+            end
+            return nil
+        end
+        pcall(function() WindGui = buscarEn(game:GetService("CoreGui")) end)
+        if not WindGui then pcall(function() WindGui = buscarEn(LocalPlayer:WaitForChild("PlayerGui")) end) end
+        if not WindGui and gethui then pcall(function() WindGui = buscarEn(gethui()) end) end
+    end
+
+    local OpenGui = nil
+    pcall(function()
+        local tituloBoton = "Ani"
+        local function buscarOpen(contenedor)
+            if not contenedor then return end
+            for _, sg in ipairs(contenedor:GetChildren()) do
+                if sg:IsA("ScreenGui") and sg ~= WindGui then
+                    for _, d in ipairs(sg:GetDescendants()) do
+                        if d:IsA("TextButton") and d.Text == tituloBoton then
+                            OpenGui = sg; return
                         end
                     end
                 end
             end
         end
-        return nil
-    end
-
-    local function DescubrirRaices()
-        -- ruta directa: ScreenGui al que pertenece la barra lateral del Window
-        pcall(function()
-            if not RaizWind and Window.SideBar then
-                RaizWind = Window.SideBar:FindFirstAncestorWhichIsA("ScreenGui")
-            end
-        end)
-        if not RaizWind then
-            pcall(function()
-                local cont = Window.SideBar
-                while cont and not cont:IsA("ScreenGui") do cont = cont.Parent end
-                RaizWind = cont
-            end)
-        end
-        -- respaldo: buscar la GUI por los textos de la ventana / botón de apertura
-        if not RaizWind then
-            pcall(function() RaizWind = BuscarEn(gethui and gethui() or nil) end)
-            if not RaizWind then pcall(function() RaizWind = BuscarEn(game:GetService("CoreGui")) end) end
-            if not RaizWind then pcall(function() RaizWind = BuscarEn(LocalPlayer:FindFirstChildOfClass("PlayerGui")) end) end
-        end
-        if not RaizOpen then
-            pcall(function() RaizOpen = BuscarEn(gethui and gethui() or nil) end)
-            if not RaizOpen then pcall(function() RaizOpen = BuscarEn(game:GetService("CoreGui")) end) end
-            if not RaizOpen then pcall(function() RaizOpen = BuscarEn(LocalPlayer:FindFirstChildOfClass("PlayerGui")) end) end
-        end
-    end
-
-    local function ConectarCrecimiento(raiz)
-        if not raiz then return end
-        pcall(function()
-            raiz.DescendantAdded:Connect(function(d)
-                task.wait(0.05)
-                ForzarColor(d)
-                for _, dd in ipairs(d:GetDescendants()) do ForzarColor(dd) end
-            end)
-        end)
-    end
-
-    local function PintarTodo()
-        -- 1) por elementos registrados del Window (no depende del ScreenGui)
-        pcall(function()
-            for _, el in pairs(Window.AllElements or {}) do
-                local f = el and el.ElementFrame
-                if f then Recorrer(f) end
-            end
-        end)
-        pcall(function()
-            if Window.SideBar and Window.SideBar.Container then
-                Recorrer(Window.SideBar.Container)
-            end
-        end)
-        -- 2) por las GUIs detectadas
-        Recorrer(RaizWind)
-        if RaizOpen ~= RaizWind then Recorrer(RaizOpen) end
-    end
-
-    DescubrirRaices()
-    ConectarCrecimiento(RaizWind)
-    ConectarCrecimiento(RaizOpen)
-    PintarTodo()
-
-    -- Barrido periodico: cubre UI que WindUI construye tarde o repinta con su tema
-    task.spawn(function()
-        while task.wait(2) do
-            pcall(function()
-                if (RaizWind and not RaizWind.Parent) or (RaizOpen and not RaizOpen.Parent) then
-                    RaizWind, RaizOpen = nil, nil
-                end
-                if not RaizWind then
-                    DescubrirRaices()
-                    ConectarCrecimiento(RaizWind)
-                    ConectarCrecimiento(RaizOpen)
-                end
-                PintarTodo()
-            end)
-        end
+        buscarOpen(game:GetService("CoreGui"))
+        if not OpenGui then buscarOpen(LocalPlayer:WaitForChild("PlayerGui")) end
+        if not OpenGui and gethui then buscarOpen(gethui()) end
     end)
-    end -- IniciarPintadoAzul
 
-    IniciarPintadoAzul()
-end
+    local Raices = {}
+    if WindGui then table.insert(Raices, WindGui) end
+    if OpenGui then table.insert(Raices, OpenGui) end
 
-WindUI:Notify({Title="Nani 🌥", Content="v2.4 (ALAN PRO⚡)", Duration=4})
+    for _, r in ipairs(Raices) do
+        Recorrer(r)
+        r.DescendantAdded:Connect(function(d)
+            task.wait(0.05)
+            Recorrer(d)
+        end)
+    end
+end)
+
+WindUI:Notify({Title="Ani ✫", Content="v2.4 (ALAN PRO⚡)", Duration=4})
 WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.." (@"..PlayerName..")", Duration=5})
 
 -- La config "Alex" usa el guardado nativo de WindUI (ConfigManager):
@@ -2585,3 +2595,5 @@ WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.
 -- AutoLoad=true se restaura automaticamente al volver a ejecutar.
 -- Los botones flotantes usan ademas su propio archivo "TokiFlotantes.json"
 -- (posición + estado de Fijado) para recordar el último lugar al re-ejecutar.
+
+
