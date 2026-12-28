@@ -1197,9 +1197,19 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 
 PlayerTab:Space({Size=6})
-local PerfilSection = PlayerTab:Section({Title="Perfil", Box=true, BoxBorder=true, Opened=true})
+-- Cuadro grande que encierra la foto y todos los datos del perfil
+local PerfilSection = PlayerTab:Section({Title="Mi Perfil", Box=true, BoxBorder=true, Opened=true})
 
--- Hileras de 2 cuadros
+-- Foto cuadrada dentro del cuadro grande
+local PerfilThumb = "rbxassetid://6026588573"
+pcall(function()
+    local thumb = Players:GetUserThumbnailAsync(UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size420x420)
+    if typeof(thumb) == "string" and thumb ~= "" then PerfilThumb = thumb end
+end)
+PerfilSection:Image({Image=PerfilThumb, AspectRatio="1:1", Radius=8})
+PerfilSection:Space({Size=8})
+
+-- Hileras de 2 cuadros dentro del cuadro grande
 local PerfilRow1 = PerfilSection:Group({})
 local AntiguedadBox = PerfilRow1:Paragraph({Title="Antiguedad", Desc="Cargando...", Image="user", ImageSize=14})
 PerfilRow1:Space({Size=8})
@@ -1210,12 +1220,19 @@ local IdBox = PerfilRow2:Paragraph({Title="UserID", Desc="Cargando...", Image="h
 PerfilRow2:Space({Size=8})
 local BadgesBox = PerfilRow2:Paragraph({Title="Insignias", Desc="Cargando...", Image="badge", ImageSize=14})
 
+local PerfilRow3 = PerfilSection:Group({})
+local DisplayBox = PerfilRow3:Paragraph({Title="Display", Desc="Cargando...", Image="user", ImageSize=14})
+PerfilRow3:Space({Size=8})
+local UsuarioBox = PerfilRow3:Paragraph({Title="Usuario", Desc="Cargando...", Image="at-sign", ImageSize=14})
+
 task.spawn(function()
     local data = getOwnProfileData(LocalPlayer)
     if AntiguedadBox and AntiguedadBox.SetDesc then AntiguedadBox:SetDesc(data.AccountDays.." dias") end
     if CreacionBox and CreacionBox.SetDesc then CreacionBox:SetDesc("Año "..data.CreatedYear) end
     if IdBox and IdBox.SetDesc then IdBox:SetDesc(tostring(data.UserId)) end
     if BadgesBox and BadgesBox.SetDesc then BadgesBox:SetDesc(data.Badges) end
+    if DisplayBox and DisplayBox.SetDesc then DisplayBox:SetDesc(data.DisplayName) end
+    if UsuarioBox and UsuarioBox.SetDesc then UsuarioBox:SetDesc("@"..data.Username) end
 end)
 
 PlayerTab:Space({Size=8})
@@ -1928,86 +1945,6 @@ pcall(function()
 end)
 pcall(function() AplicarColor(Color3.fromRGB(70, 160, 255)) end)
 
-task.spawn(function()
-    pcall(function()
-        task.wait(0.6)
-        if not PlayerTab then return end
-        local Contenedor = nil
-        pcall(function() Contenedor = PlayerTab.UIElements and PlayerTab.UIElements.ContainerFrame end)
-        if not Contenedor then pcall(function() Contenedor = PlayerTab.ContainerFrame end) end
-        if not Contenedor then pcall(function() Contenedor = PlayerTab.Container end) end
-        if not Contenedor then pcall(function() Contenedor = Window.SideBar and Window.SideBar.Parent end) end
-        if not Contenedor then return end
-        local Box = Instance.new("Frame")
-        Box.Name = "PerfilCuadro"
-        Box.Parent = Contenedor
-        Box.LayoutOrder = -100
-        Box.Size = UDim2.new(1, -16, 0, 116)
-        Box.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        Box.BackgroundTransparency = 0.86
-        Box.BorderSizePixel = 0
-        Box.Active = false
-        Instance.new("UICorner", Box).CornerRadius = UDim.new(0, 10)
-        Box.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-        Box.BackgroundTransparency = 0.86
-        local BordeBox = Instance.new("UIStroke")
-        BordeBox.Parent = Box
-        BordeBox.Thickness = 1
-        BordeBox.Color = ColorAccent
-        BordeBox.Transparency = 0.35
-        RefBordePerfil = BordeBox
-        local Circulo = Instance.new("Frame")
-        Circulo.Name = "CirculoPerfil"
-        Circulo.Parent = Box
-        Circulo.BackgroundColor3 = Color3.fromRGB(255, 210, 150)
-        Circulo.BackgroundTransparency = 1
-        Circulo.Position = UDim2.new(1, -108, 0.5, -50)
-        Circulo.Size = UDim2.new(0, 100, 0, 100)
-        Circulo.ZIndex = 51
-        Circulo.Active = false
-        Instance.new("UICorner", Circulo).CornerRadius = UDim.new(0, 8)
-        local Borde = Instance.new("UIStroke")
-        Borde.Thickness = 3
-        Borde.Color = Color3.fromRGB(70, 160, 255)
-        Borde.Parent = Circulo
-        RefBordeCirculo = Borde
-        local Foto = Instance.new("ImageLabel")
-        Foto.Name = "Foto"
-        Foto.Parent = Circulo
-        Foto.BackgroundTransparency = 1
-        Foto.Position = UDim2.new(0, 5, 0, 5)
-        Foto.Size = UDim2.new(1, -10, 1, -10)
-        Foto.ZIndex = 52
-        Instance.new("UICorner", Foto).CornerRadius = UDim.new(0, 8)
-        local Cargar = pcall(function()
-            Foto.Image = Players:GetUserThumbnailAsync(
-                UserId,
-                Enum.ThumbnailType.HeadShot,
-                Enum.ThumbnailSize.Size420x420
-            )
-        end)
-        if not Cargar then
-            Foto.Image = "rbxassetid://6026588573"
-        end
-        local function HacerTexto(y, texto, tamano, bold, color)
-            local lbl = Instance.new("TextLabel")
-            lbl.Parent = Box
-            lbl.BackgroundTransparency = 1
-            lbl.Position = UDim2.new(0, 14, 0, y)
-            lbl.Size = UDim2.new(1, -130, 0, tamano + 6)
-            lbl.Font = bold and Enum.Font.GothamBold or Enum.Font.Gotham
-            lbl.Text = texto
-            lbl.TextColor3 = color
-            lbl.TextSize = tamano
-            lbl.TextXAlignment = Enum.TextXAlignment.Left
-            lbl.TextTruncate = Enum.TextTruncate.AtEnd
-            return lbl
-        end
-        HacerTexto(14, DisplayName, 19, true, Color3.fromRGB(255, 210, 50))
-        HacerTexto(44, "@"..PlayerName, 14, false, Color3.fromRGB(255, 210, 50))
-        HacerTexto(68, "ID: "..tostring(UserId), 14, false, Color3.fromRGB(255, 210, 50))
-    end)
-end)
 
 pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
