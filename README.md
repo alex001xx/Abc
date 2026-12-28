@@ -1,9 +1,4 @@
---[[
-    TOKI HUB — SIN VERIFICACIÓN DE ID
-    - Se eliminó el gate de WHITELIST: ahora cualquiera puede ejecutar el script.
-    - Letras de toda la UI y botones flotantes en VERDE TURQUESA.
-]]
-
+-- TOKI — letras y botones flotantes en verde turquesa (fix del pintado)
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
 -- =========================================================
@@ -2422,96 +2417,156 @@ pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
 
 -- ===== PINTAR LAS LETRAS DE VERDE TURQUESA (TextColor3) =====
-pcall(function()
-    local VerdeTurquesa = VERDE_TURQUESA -- 🟢 verde turquesa (antes azul marino)
+-- FIX: antes la GUI se localizaba buscando un TextLabel con el texto "TOKI"
+-- UNA SOLA VEZ al inicio. Como la ventana ahora se llama "Ani", esa búsqueda
+-- ya no encontraba nada y el pintado fallaba en silencio. Ahora:
+--   1) Se pinta por los ELEMENTOS registrados del Window (no depende del ScreenGui)
+--   2) Se detecta la GUI por los textos reales ("Ani" o "TOKI", sin espacios)
+--   3) Ganchos para elementos nuevos + barrido periodico de seguridad cada 2s
+--      (si el tema de WindUI repinta un texto, vuelve a turquesa)
+do
+    local function IniciarPintadoTurquesa()
+        local VerdeTurquesa = VERDE_TURQUESA -- 🟢 verde turquesa
+
     local function EsTexto(obj)
         return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox"))
     end
+
+    local function Trim(s)
+        return (tostring(s):gsub("^%s+", ""):gsub("%s+$", ""))
+    end
+
     local function ForzarColor(inst)
         if not EsTexto(inst) then return end
         if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
-        inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
-            if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
-        end)
-        -- Letras un poco mas gruesas
-        pcall(function()
-            local ff = inst.FontFace
-            if ff then
-                inst.FontFace = Font.new(ff.Family, Enum.FontWeight.Bold, ff.Style)
-            end
-        end)
-        if inst:IsA("TextBox") then
-            if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
-            inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
+        if not inst:GetAttribute("TokiTurquesa") then
+            inst:SetAttribute("TokiTurquesa", true)
+            -- Defensa: si el tema de WindUI repinta el texto, se vuelve a forzar
+            inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
+                if inst.TextColor3 ~= VerdeTurquesa then inst.TextColor3 = VerdeTurquesa end
+            end)
+            if inst:IsA("TextBox") then
                 if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
+                inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
+                    if inst.PlaceholderColor3 ~= VerdeTurquesa then inst.PlaceholderColor3 = VerdeTurquesa end
+                end)
+            end
+            -- Letras un poco mas gruesas (solo una vez por elemento)
+            pcall(function()
+                local ff = inst.FontFace
+                if ff then
+                    inst.FontFace = Font.new(ff.Family, Enum.FontWeight.Bold, ff.Style)
+                end
             end)
         end
     end
+
     local function Recorrer(root)
         if not root then return end
         ForzarColor(root)
         for _, d in ipairs(root:GetDescendants()) do ForzarColor(d) end
     end
 
-    local WindGui = nil
-    pcall(function() WindGui = Window.SideBar:FindFirstAncestorWhichIsA("ScreenGui") end)
-    if not WindGui then
-        pcall(function()
-            local cont = Window.SideBar
-            while cont and not cont:IsA("ScreenGui") do cont = cont.Parent end
-            WindGui = cont
-        end)
-    end
+    local RaizWind, RaizOpen = nil, nil
 
-    if not WindGui then
-        local function buscarEn(contenedor)
-            if not contenedor then return nil end
-            for _, sg in ipairs(contenedor:GetChildren()) do
-                if sg:IsA("ScreenGui") then
-                    for _, d in ipairs(sg:GetDescendants()) do
-                        if d:IsA("TextLabel") and d.Text == "TOKI" then return sg end
-                    end
-                end
-            end
-            return nil
-        end
-        pcall(function() WindGui = buscarEn(game:GetService("CoreGui")) end)
-        if not WindGui then pcall(function() WindGui = buscarEn(LocalPlayer:WaitForChild("PlayerGui")) end) end
-        if not WindGui and gethui then pcall(function() WindGui = buscarEn(gethui()) end) end
-    end
-
-    local OpenGui = nil
-    pcall(function()
-        local tituloBoton = "Ani"
-        local function buscarOpen(contenedor)
-            if not contenedor then return end
-            for _, sg in ipairs(contenedor:GetChildren()) do
-                if sg:IsA("ScreenGui") and sg ~= WindGui then
-                    for _, d in ipairs(sg:GetDescendants()) do
-                        if d:IsA("TextButton") and d.Text == tituloBoton then
-                            OpenGui = sg; return
+    local function BuscarEn(contenedor)
+        if not contenedor then return nil end
+        for _, sg in ipairs(contenedor:GetChildren()) do
+            if sg:IsA("ScreenGui") then
+                for _, d in ipairs(sg:GetDescendants()) do
+                    if EsTexto(d) then
+                        local t = Trim(d.Text)
+                        if t == "TOKI" or t == "Ani" then
+                            return sg
                         end
                     end
                 end
             end
         end
-        buscarOpen(game:GetService("CoreGui"))
-        if not OpenGui then buscarOpen(LocalPlayer:WaitForChild("PlayerGui")) end
-        if not OpenGui and gethui then buscarOpen(gethui()) end
-    end)
+        return nil
+    end
 
-    local Raices = {}
-    if WindGui then table.insert(Raices, WindGui) end
-    if OpenGui then table.insert(Raices, OpenGui) end
+    local function DescubrirRaices()
+        -- ruta directa: ScreenGui al que pertenece la barra lateral del Window
+        pcall(function()
+            if not RaizWind and Window.SideBar then
+                RaizWind = Window.SideBar:FindFirstAncestorWhichIsA("ScreenGui")
+            end
+        end)
+        if not RaizWind then
+            pcall(function()
+                local cont = Window.SideBar
+                while cont and not cont:IsA("ScreenGui") do cont = cont.Parent end
+                RaizWind = cont
+            end)
+        end
+        -- respaldo: buscar la GUI por los textos de la ventana / botón de apertura
+        if not RaizWind then
+            pcall(function() RaizWind = BuscarEn(gethui and gethui() or nil) end)
+            if not RaizWind then pcall(function() RaizWind = BuscarEn(game:GetService("CoreGui")) end) end
+            if not RaizWind then pcall(function() RaizWind = BuscarEn(LocalPlayer:FindFirstChildOfClass("PlayerGui")) end) end
+        end
+        if not RaizOpen then
+            pcall(function() RaizOpen = BuscarEn(gethui and gethui() or nil) end)
+            if not RaizOpen then pcall(function() RaizOpen = BuscarEn(game:GetService("CoreGui")) end) end
+            if not RaizOpen then pcall(function() RaizOpen = BuscarEn(LocalPlayer:FindFirstChildOfClass("PlayerGui")) end) end
+        end
+    end
 
-    for _, r in ipairs(Raices) do
-        Recorrer(r)
-        r.DescendantAdded:Connect(function(d)
-            task.wait(0.05)
-            Recorrer(d)
+    local function ConectarCrecimiento(raiz)
+        if not raiz then return end
+        pcall(function()
+            raiz.DescendantAdded:Connect(function(d)
+                task.wait(0.05)
+                ForzarColor(d)
+                for _, dd in ipairs(d:GetDescendants()) do ForzarColor(dd) end
+            end)
         end)
     end
-end)
+
+    local function PintarTodo()
+        -- 1) por elementos registrados del Window (no depende del ScreenGui)
+        pcall(function()
+            for _, el in pairs(Window.AllElements or {}) do
+                local f = el and el.ElementFrame
+                if f then Recorrer(f) end
+            end
+        end)
+        pcall(function()
+            if Window.SideBar and Window.SideBar.Container then
+                Recorrer(Window.SideBar.Container)
+            end
+        end)
+        -- 2) por las GUIs detectadas
+        Recorrer(RaizWind)
+        if RaizOpen ~= RaizWind then Recorrer(RaizOpen) end
+    end
+
+    DescubrirRaices()
+    ConectarCrecimiento(RaizWind)
+    ConectarCrecimiento(RaizOpen)
+    PintarTodo()
+
+    -- Barrido periodico: cubre UI que WindUI construye tarde o repinta con su tema
+    task.spawn(function()
+        while task.wait(2) do
+            pcall(function()
+                if (RaizWind and not RaizWind.Parent) or (RaizOpen and not RaizOpen.Parent) then
+                    RaizWind, RaizOpen = nil, nil
+                end
+                if not RaizWind then
+                    DescubrirRaices()
+                    ConectarCrecimiento(RaizWind)
+                    ConectarCrecimiento(RaizOpen)
+                end
+                PintarTodo()
+            end)
+        end
+    end)
+    end -- IniciarPintadoTurquesa
+
+    IniciarPintadoTurquesa()
+end
 
 WindUI:Notify({Title="Ani ✫", Content="v2.4 (ALAN PRO⚡)", Duration=4})
 WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.." (@"..PlayerName..")", Duration=5})
