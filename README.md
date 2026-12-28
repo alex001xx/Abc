@@ -1,3 +1,7 @@
+-- =========================================================
+--  Nani 🌥 v2.4 — EDICIÓN AZUL CLARO
+--  Cambios: letras de la UI y botones flotantes en azul claro
+-- =========================================================
 local WindUI = loadstring(game:HttpGet("https://github.com/Footagesus/WindUI/releases/latest/download/main.lua"))()
 
 -- =========================================================
@@ -562,8 +566,8 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 -- =================================================================
---  🔵 BOTONES FLOTANTES (azul marino) + POSICIÓN GUARDADA
---  - Fondo azul marino (antes amarillo clarito)
+--  🔵 BOTONES FLOTANTES (azul claro) + POSICIÓN GUARDADA
+--  - Fondo azul claro (antes azul marino)
 --  - La posición se guarda con writefile en "TokiFlotantes.json"
 --  - Al re-ejecutar el script, los botones vuelven al último lugar
 --  - El toggle "Fijar Botones" (pestaña Creditos) los ancla o los libera
@@ -571,12 +575,13 @@ end)
 --  GLOBALES a propósito (el script ya está cerca del límite de 200
 --  variables locales que impone el compilador de Lua).
 -- =================================================================
--- 🎨 Paleta AZUL MARINO (globales a propósito, misma razón que DatosFlot).
---    Si quieres el azul marino más oscuro/puro, cambia solo AZUL_MARINO.
-AZUL_MARINO = Color3.fromRGB(30, 58, 138)         -- letras de toda la UI (navy legible en tema oscuro)
-AZUL_MARINO_FONDO = Color3.fromRGB(20, 40, 110)   -- fondo de los botones flotantes
-AZUL_MARINO_CLARO = Color3.fromRGB(225, 235, 255) -- texto claro sobre el fondo azul
-AZUL_MARINO_BORDE = Color3.fromRGB(95, 130, 220)  -- borde del botón flotante inactivo
+-- 🎨 Paleta AZUL CLARO (globales a propósito, misma razón que DatosFlot).
+--    Si quieres el azul claro más suave/intenso, cambia solo AZUL_CLARO.
+AZUL_CLARO = Color3.fromRGB(135, 206, 250)         -- letras de toda la UI (azul claro, legible en tema oscuro)
+AZUL_CLARO_FONDO = Color3.fromRGB(105, 185, 255)   -- fondo de los botones flotantes (azul claro)
+AZUL_CLARO_TEXTO = Color3.fromRGB(10, 40, 95)      -- texto azul oscuro sobre el fondo azul claro
+AZUL_CLARO_BORDE = Color3.fromRGB(220, 240, 255)   -- borde del botón flotante inactivo
+AZUL_CLARO_FONDO_ACTIVO = Color3.fromRGB(25, 75, 170) -- fondo azul intenso cuando el botón está encendido
 local BotonesFlotantes = {}
 local FlotCount = 0
 
@@ -621,10 +626,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     else
         btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
     end
-    btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino (antes amarillo clarito)
+    btn.BackgroundColor3 = AZUL_CLARO_FONDO -- 🔵 azul claro
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = AZUL_MARINO_CLARO -- texto claro para contraste con el azul marino
+    btn.TextColor3 = AZUL_CLARO_TEXTO -- texto azul oscuro para contraste con el azul claro
     btn.TextSize = 13
     btn.BorderSizePixel = 0
     btn.Active = true
@@ -637,10 +642,10 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     stroke.Parent = btn
     local function Actualizar()
         local on = getEstado()
-        btn.BackgroundColor3 = AZUL_MARINO_FONDO -- 🔵 azul marino
-        btn.TextColor3 = on and colorOn or AZUL_MARINO_CLARO
+        btn.BackgroundColor3 = on and AZUL_CLARO_FONDO_ACTIVO or AZUL_CLARO_FONDO -- 🔵 azul claro (más intenso al encender)
+        btn.TextColor3 = on and colorOn or AZUL_CLARO_TEXTO
         btn.Text = on and (texto.." ✓") or texto
-        stroke.Color = on and colorOn or AZUL_MARINO_BORDE -- borde azul suave
+        stroke.Color = on and colorOn or AZUL_CLARO_BORDE -- borde azul claro suave
     end
     Actualizar()
     btn.MouseButton1Click:Connect(function()
@@ -2124,7 +2129,7 @@ function U6mi.SetSlider(key, v)
 end
 end
 
--- Botones flotantes extra (azul marino) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
+-- Botones flotantes extra (azul claro) — SOLO Auto-Caminar (los demás eliminados a petición del usuario)
 pcall(function()
 	CrearFlotante("AutoWalk", "CAM", Color3.fromRGB(60, 190, 100),
 		function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end)
@@ -2423,17 +2428,17 @@ end)
 pcall(function() Window:SelectTab(PlayerTab) end)
 pcall(function() Window:SelectTab(1) end)
 
--- ===== PINTAR LAS LETRAS DE AZUL MARINO (TextColor3) =====
+-- ===== PINTAR LAS LETRAS DE AZUL CLARO (TextColor3) =====
 pcall(function()
-    local AzulMarino = AZUL_MARINO -- 🔵 azul marino (antes amarillo)
+    local AzulClaro = AZUL_CLARO -- 🔵 azul claro
     local function EsTexto(obj)
         return obj and (obj:IsA("TextLabel") or obj:IsA("TextButton") or obj:IsA("TextBox"))
     end
     local function ForzarColor(inst)
         if not EsTexto(inst) then return end
-        if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+        if inst.TextColor3 ~= AzulClaro then inst.TextColor3 = AzulClaro end
         inst:GetPropertyChangedSignal("TextColor3"):Connect(function()
-            if inst.TextColor3 ~= AzulMarino then inst.TextColor3 = AzulMarino end
+            if inst.TextColor3 ~= AzulClaro then inst.TextColor3 = AzulClaro end
         end)
         -- Letras un poco mas gruesas
         pcall(function()
@@ -2443,9 +2448,9 @@ pcall(function()
             end
         end)
         if inst:IsA("TextBox") then
-            if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
+            if inst.PlaceholderColor3 ~= AzulClaro then inst.PlaceholderColor3 = AzulClaro end
             inst:GetPropertyChangedSignal("PlaceholderColor3"):Connect(function()
-                if inst.PlaceholderColor3 ~= AzulMarino then inst.PlaceholderColor3 = AzulMarino end
+                if inst.PlaceholderColor3 ~= AzulClaro then inst.PlaceholderColor3 = AzulClaro end
             end)
         end
     end
@@ -2523,5 +2528,3 @@ WindUI:Notify({Title="Bienvenido", Content="Bienvenido de nuevo, "..DisplayName.
 -- AutoLoad=true se restaura automaticamente al volver a ejecutar.
 -- Los botones flotantes usan ademas su propio archivo "TokiFlotantes.json"
 -- (posición + estado de Fijado) para recordar el último lugar al re-ejecutar.
-
-
