@@ -12,13 +12,20 @@ function WindUI:Notify(data, ...)
 end
 
 -- =========================================================
---  🎨 PALETA DURAZNO (NATIVA WINDUI + BOTONES FLOTANTES)
+--  🎨 PALETA DURAZNO (NATIVA WINDUI) + ROSADO AGUA (FLOTANTES)
 -- =========================================================
 local DURAZNO_ACCENT   = Color3.fromRGB(255, 178, 128) -- acento durazno principal
 local DURAZNO_TEXTO    = Color3.fromRGB(255, 206, 173) -- texto durazno legible en tema oscuro
-local DURAZNO_FONDO    = Color3.fromRGB(92, 48, 24)    -- fondo durazno oscuro para flotantes
-local DURAZNO_BORDE    = Color3.fromRGB(235, 155, 105) -- borde durazno inactivo
-local DURAZNO_ACTIVO   = Color3.fromRGB(255, 232, 205) -- resalte en estado activo
+local DURAZNO_FONDO    = Color3.fromRGB(92, 48, 24)    -- fondo durazno oscuro
+local DURAZNO_BORDE    = Color3.fromRGB(235, 155, 105) -- borde durazno
+local DURAZNO_ACTIVO   = Color3.fromRGB(255, 232, 205) -- resalte durazno
+
+-- 💧🌸 Paleta ROSADO AGUA para botones flotantes
+local ROSA_FONDO       = Color3.fromRGB(118, 124, 142) -- base agua-rosada oscura legible
+local ROSA_FONDO_ON    = Color3.fromRGB(152, 178, 196) -- activo agua-pastel
+local ROSA_BORDE       = Color3.fromRGB(218, 242, 248) -- borde rosado agua
+local ROSA_TEXTO       = Color3.fromRGB(246, 252, 255) -- texto claro tipo agua
+local ROSA_ACTIVO      = Color3.fromRGB(255, 224, 238) -- resalte rosado pastel al activar
 
 -- Registro de tema durazno nativo en WindUI (con fallback seguro según versión)
 pcall(function()
@@ -522,7 +529,7 @@ LocalPlayer.CharacterAdded:Connect(function()
 end)
 
 -- =================================================================
---  🍑 BOTONES FLOTANTES (DURAZNO) + POSICIÓN GUARDADA
+--  💧🌸 BOTONES FLOTANTES (ROSADO AGUA) + POSICIÓN GUARDADA
 -- =================================================================
 local BotonesFlotantes = {}
 local FlotCount = 0
@@ -549,7 +556,7 @@ end
 
 local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     FlotCount = FlotCount + 1
-    local colorActivo = colorOn or DURAZNO_ACTIVO
+    local colorActivo = colorOn or ROSA_ACTIVO
     local gui = Instance.new("ScreenGui")
     gui.Name = "Flotante_"..id
     gui.ResetOnSpawn = false
@@ -567,10 +574,11 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     else
         btn.Position = UDim2.new(0.5, -100 + ((FlotCount-1)*64), 0.88, 0)
     end
-    btn.BackgroundColor3 = DURAZNO_FONDO
+    btn.BackgroundColor3 = ROSA_FONDO
+    btn.BackgroundTransparency = 0.22
     btn.Text = texto
     btn.Font = Enum.Font.GothamBold
-    btn.TextColor3 = DURAZNO_TEXTO
+    btn.TextColor3 = ROSA_TEXTO
     btn.TextSize = 13
     btn.BorderSizePixel = 0
     btn.Active = true
@@ -578,15 +586,23 @@ local function CrearFlotante(id, texto, colorOn, getEstado, alternar)
     btn.AutoLocalize = false
     btn.Parent = gui
     Instance.new("UICorner", btn).CornerRadius = UDim.new(1, 0)
+    local grad = Instance.new("UIGradient")
+    grad.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 228, 240)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(196, 234, 244)),
+    })
+    grad.Rotation = 90
+    grad.Parent = btn
     local stroke = Instance.new("UIStroke")
     stroke.Thickness = 2.5
     stroke.Parent = btn
     local function Actualizar()
         local on = getEstado()
-        btn.BackgroundColor3 = on and Color3.fromRGB(130, 68, 34) or DURAZNO_FONDO
-        btn.TextColor3 = on and colorActivo or DURAZNO_TEXTO
+        btn.BackgroundColor3 = on and ROSA_FONDO_ON or ROSA_FONDO
+        btn.BackgroundTransparency = on and 0.12 or 0.25
+        btn.TextColor3 = on and colorActivo or ROSA_TEXTO
         btn.Text = on and (texto.." ✓") or texto
-        stroke.Color = on and colorActivo or DURAZNO_BORDE
+        stroke.Color = on and colorActivo or ROSA_BORDE
     end
     Actualizar()
     btn.MouseButton1Click:Connect(function()
@@ -613,9 +629,9 @@ local function AlternarFlotante(id, estado)
         if f and f.Gui then f.Gui.Enabled = estado end
     end)
 end
-CrearFlotante("Invisible", "INV", DURAZNO_ACTIVO, function() return HidePosEnabled end, function(s) SetHidePos(s) end)
-CrearFlotante("TPWalk", "TPW", DURAZNO_ACTIVO, function() return TPWalkEnabled end, function(s) SetTPWalk(s) end)
-CrearFlotante("Ataque", "ATA", DURAZNO_ACTIVO, function() return FlashAttackEnabled end, function(s) SetFlashAttack(s) end)
+CrearFlotante("Invisible", "INV", ROSA_ACTIVO, function() return HidePosEnabled end, function(s) SetHidePos(s) end)
+CrearFlotante("TPWalk", "TPW", ROSA_ACTIVO, function() return TPWalkEnabled end, function(s) SetTPWalk(s) end)
+CrearFlotante("Ataque", "ATA", ROSA_ACTIVO, function() return FlashAttackEnabled end, function(s) SetFlashAttack(s) end)
 task.spawn(function()
     while task.wait(1.5) do
         for _, f in pairs(BotonesFlotantes) do
@@ -992,20 +1008,27 @@ end)
 local MainTab = Window:Tab({Title="Combate", Icon="home"})
 MainTab:Section({Title="Funciones Principales", TextSize=20}); MainTab:Space({Size=6})
 MainTab:Section({Title="Golpe", TextSize=18}); MainTab:Space({Size=6})
+
+-- Fila 1: Toggle Golpe + Flotante
 local FlashRow = MainTab:Group({})
 FlashRow:Toggle({Flag="tog_1", Title="Golpe", Def=false, Callback=SetFlashAttack})
 FlashRow:Space({Size=8})
 FlashRow:Toggle({Flag="tog_f1", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("Ataque", s) end})
-FlashRow:Space({Size=8})
-FlashRow:Slider({Flag="sli_1", Title="Multiplicador de Golpe", Step=1, Value={Min=1,Max=20,Default=7}, Callback=function(v) FlashMultiplier = v end})
-MainTab:Space({Size=8})
+MainTab:Space({Size=6})
+-- Slider Multiplicador de Golpe DEBAJO de Golpe y Flotante
+MainTab:Slider({Flag="sli_1", Title="Multiplicador de Golpe", Step=1, Value={Min=1,Max=20,Default=7}, Callback=function(v) FlashMultiplier = v end})
+MainTab:Space({Size=10})
+
+-- Fila 2: Toggle TPWalk + Flotante
 local MainRowTPW = MainTab:Group({})
 MainRowTPW:Toggle({Flag="tog_2", Title="TPWalk", Def=false, Callback=SetTPWalk})
 MainRowTPW:Space({Size=8})
 MainRowTPW:Toggle({Flag="tog_f2", Title="Flotante", Def=false, Callback=function(s) AlternarFlotante("TPWalk", s) end})
-MainRowTPW:Space({Size=8})
-MainRowTPW:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
-MainTab:Space({Size=8})
+MainTab:Space({Size=10})
+-- Slider VelocidadTPWalk SEPARADO debajo (fuera del bloque de TPWalk/Flotante)
+MainTab:Slider({Flag="sli_2", Title="VelocidadTPWalk", Step=0.05, Value={Min=0.01, Max=20, Default=0.30}, Callback=function(v) TPWalkSpeed = v; getgenv().TPWalkSpeed = v end})
+MainTab:Space({Size=10})
+
 MainTab:Toggle({Flag="tog_3", Title="Pisar Automático", Desc="Pisar", Def=false, Callback=alternarSpam})
 MainTab:Space({Size=8})
 local MainRow2 = MainTab:Group({})
@@ -1163,7 +1186,6 @@ end
 local function AbrirListaServidores()
     if ServerListGui then return end
     local Http = game:GetService("HttpService")
-    local TweenService = game:GetService("TweenService")
     local ScreenGui = Instance.new("ScreenGui"); ScreenGui.Name = "ServidoresDisponibles"; ScreenGui.ResetOnSpawn = false; ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
     if gethui then ScreenGui.Parent = gethui() elseif syn and syn.protect_gui then syn.protect_gui(ScreenGui); ScreenGui.Parent = game.CoreGui else ScreenGui.Parent = game:GetService("CoreGui") end
     ServerListGui = ScreenGui
@@ -1332,7 +1354,7 @@ function U6mi.SetToggle(key, s) Config[key] = s; if key == "AntiHug" then AntiHu
 function U6mi.SetSlider(key, v) Config[key] = v; SaveConfig() end
 end
 
-pcall(function() CrearFlotante("AutoWalk", "CAM", DURAZNO_ACTIVO, function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end) end)
+pcall(function() CrearFlotante("AutoWalk", "CAM", ROSA_ACTIVO, function() return AutoWalkEnabled end, function(s) SetAutoWalk(s) end) end)
 
 -- 5. ESCUDOS
 local EscudosTab = Window:Tab({Title="Escudos", Icon="shield"})
