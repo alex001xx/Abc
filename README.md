@@ -875,7 +875,7 @@ Window = WindUI:CreateWindow({
     Title="Choco 🍰", Icon="sword", Author="Takemichi 🌘", Folder="DENJI•ALEX",
     Size=UDim2.fromOffset(600,540), MinSize=Vector2.new(520,420), MaxSize=Vector2.new(850,680),
     Transparent=true, Theme="Dark", Resizable=true, SideBarWidth=160,
-    Background = "rbxassetid://103087274845301",
+    Background = "rbxassetid://123632545414317",
     BackgroundImageTransparency = 0.35,
     HideSearchBar = true, Accent=DURAZNO_ACCENT,
     OpenButton={Title=" Choco 🍰", Icon="sword", Enabled=true, Draggable=true, OnlyMobile=false, CornerRadius=UDim.new(1,0), StrokeThickness=2, StrokeColor=DURAZNO_ACTIVO, Scale=1},
